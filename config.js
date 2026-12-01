@@ -5,6 +5,6 @@
 // Bu anahtar herkese açık olacak şekilde tasarlanmıştır; sayfaya koymak güvenlidir.
 // "service_role" / "secret" anahtarını ASLA buraya koyma.
 window.ZB_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://baxbvlhzdddnkicvbeah.supabase.co",
+  supabaseKey: "sb_publishable_AklgJgU0y6ajrSmll_oD_A_TgfIvLjC"
 };

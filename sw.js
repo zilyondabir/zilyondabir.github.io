@@ -1,5 +1,5 @@
 // Çevrimdışı açılış için basit önbellek. Sayfayı güncellediğinde VERSION'ı artır.
-const VERSION = "zb-v1";
+const VERSION = "zb-v2";
 const SHELL = [
   "./", "index.html", "config.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
