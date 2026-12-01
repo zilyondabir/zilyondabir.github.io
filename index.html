@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zilyonda Bir</title>
+<meta name="description" content="Herkesin aklına geleni değil, kimsenin aklına gelmeyeni yaz. Günlük Türkçe kelime oyunu.">
+<meta name="theme-color" content="#1d2b4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zilyonda Bir">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one centered "piyango bileti" card; each question is a ticket, each answer is stamped with its odds. */
+:root {
+  --bg: #dfe9e3;          /* mint ticket ground */
+  --paper: #f4f8f3;       /* ticket face */
+  --ink: #1d2b4a;         /* navy print ink */
+  --muted: #5d6b7e;
+  --line: #b9cbbf;
+  --stamp: #c3392c;       /* rubber-stamp red */
+  --gold: #b8881f;
+  --soft: #e8f0ea;
+  --f-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1815; --paper: #16231f; --ink: #e3ece6; --muted: #93a39b; --line: #2c3d37;
+  --stamp: #ee6b5d; --gold: #e0b54f; --soft: #1c2c27; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1815; --paper: #16231f; --ink: #e3ece6; --muted: #93a39b; --line: #2c3d37;
+  --stamp: #ee6b5d; --gold: #e0b54f; --soft: #1c2c27; color-scheme: dark }
+
+* { box-sizing: border-box }
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-text-size-adjust: 100% }
+[hidden] { display: none !important }
+html, body { min-height: 100% }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font: 16px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 18px }
+
+header.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.logo { font: 800 clamp(30px, 7vw, 42px)/1 var(--f-display); letter-spacing: -0.02em; margin: 0 }
+.logo span { color: var(--stamp) }
+.serial { font: 500 12px var(--f-mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase }
+
+/* the ticket */
+.ticket {
+  position: relative; background: var(--paper); border-radius: 6px;
+  padding: 26px 24px 24px;
+  box-shadow: 0 1px 0 var(--line), 0 14px 30px -18px color-mix(in srgb, var(--ink) 45%, transparent);
+  -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  overflow: hidden;
+}
+.ticket::before { /* guilloche-ish band */
+  content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+  background: repeating-linear-gradient(90deg, var(--stamp) 0 10px, var(--gold) 10px 20px);
+  opacity: .85;
+}
+.perf { border: 0; border-top: 2px dashed var(--line); margin: 20px -24px }
+.eyebrow { font: 700 11px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+h2 { font: 800 clamp(26px, 6vw, 34px)/1.1 var(--f-display); margin: 6px 0 0; text-wrap: balance; letter-spacing: -0.01em }
+p { margin: 0 }
+.lead { color: var(--muted); max-width: 60ch }
+
+.rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none }
+.rules li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start }
+.rules b { font: 700 13px var(--f-mono); color: var(--stamp); border: 1.5px solid currentColor; border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center }
+
+.odds-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px }
+.odds-scale div { background: var(--soft); border-radius: 4px; padding: 8px; text-align: center }
+.odds-scale strong { display: block; font: 700 15px var(--f-mono) }
+.odds-scale small { color: var(--muted); font-size: 12px }
+
+.btns { display: flex; gap: 10px; flex-wrap: wrap }
+button {
+  font: 700 15px var(--f-body); border-radius: 6px; padding: 12px 18px; cursor: pointer;
+  border: 2px solid var(--ink); background: var(--ink); color: var(--paper);
+  transition: transform .08s ease, background .15s;
+}
+button:hover { transform: translateY(-1px) }
+button:active { transform: translateY(1px) }
+button.ghost { background: transparent; color: var(--ink) }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
+button[disabled] { opacity: .45; cursor: default; transform: none }
+
+/* question */
+.qtop { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.dots { display: flex; gap: 5px }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line) }
+.dots i.done { background: var(--ink); border-color: var(--ink) }
+.dots i.now { border-color: var(--stamp); background: var(--stamp) }
+.clock { font: 700 22px var(--f-mono); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right }
+.clock.low { color: var(--stamp) }
+.bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin-top: 12px }
+.bar > div { height: 100%; background: var(--ink); width: 100%; transform-origin: left }
+.bar.low > div { background: var(--stamp) }
+.hint { color: var(--muted); font-size: 14px; margin-top: 6px }
+
+form.answer { display: flex; gap: 8px; margin-top: 18px }
+form.answer input {
+  flex: 1; min-width: 0; font: 500 19px var(--f-body); color: var(--ink);
+  background: var(--soft); border: 2px solid var(--line); border-radius: 6px; padding: 12px 14px;
+}
+form.answer input:focus { border-color: var(--ink); outline: none }
+.msg { min-height: 22px; font-size: 14px; color: var(--stamp); margin-top: 8px }
+.shake { animation: shake .35s }
+@keyframes shake { 20%,60% { transform: translateX(-6px) } 40%,80% { transform: translateX(6px) } }
+.skip { margin-top: 4px; background: none; border: 0; color: var(--muted); padding: 4px 0; font-weight: 500; text-decoration: underline; text-underline-offset: 3px }
+
+/* reveal */
+.reveal { position: relative; display: grid; gap: 14px }
+.yours { font: 800 clamp(28px, 7vw, 40px)/1.05 var(--f-display); word-break: break-word }
+.oddsline { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
+.oddsline .o { font: 700 clamp(22px, 5vw, 28px) var(--f-mono); color: var(--stamp) }
+.oddsline .pts { font: 700 14px var(--f-mono); background: var(--ink); color: var(--paper); padding: 3px 8px; border-radius: 4px }
+.stamp {
+  position: absolute; right: -4px; top: -6px; transform: rotate(-12deg);
+  font: 800 16px/1.05 var(--f-display); letter-spacing: .06em; text-transform: uppercase; text-align: center;
+  color: var(--stamp); border: 3px double var(--stamp); border-radius: 8px; padding: 6px 10px;
+  opacity: .9; animation: thump .45s cubic-bezier(.2,1.6,.4,1) both; pointer-events: none;
+}
+.stamp.gold { color: var(--gold); border-color: var(--gold) }
+@keyframes thump { from { transform: rotate(-12deg) scale(2.4); opacity: 0 } to { transform: rotate(-12deg) scale(1); opacity: .9 } }
+
+.common { display: grid; gap: 6px }
+.row { display: grid; grid-template-columns: minmax(0, 9em) 1fr 3.4em; gap: 10px; align-items: center; font-size: 14px }
+.row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row .tr { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden }
+.row .tr div { height: 100%; background: var(--muted) }
+.row.me .tr div { background: var(--stamp) }
+.row.me .nm { font-weight: 700 }
+.row .pc { font: 500 13px var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; color: var(--muted) }
+.rare { font-size: 14px; color: var(--muted) }
+.rare b { color: var(--ink); font-weight: 600 }
+
+/* results */
+.total { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
+.total .n { font: 800 clamp(56px, 16vw, 84px)/0.9 var(--f-display); letter-spacing: -0.03em }
+.total .of { font: 500 18px var(--f-mono); color: var(--muted) }
+.rank { font: 800 22px var(--f-display); color: var(--stamp) }
+table.sum { width: 100%; border-collapse: collapse; font-size: 14px }
+table.sum td { padding: 7px 0; border-bottom: 1px dashed var(--line); vertical-align: top }
+table.sum td.c { color: var(--muted); padding-right: 10px; width: 42% }
+table.sum td.a { font-weight: 600; word-break: break-word }
+table.sum td.p { text-align: right; font: 700 13px var(--f-mono); white-space: nowrap; padding-left: 8px; font-variant-numeric: tabular-nums }
+.share { font: 500 13px var(--f-mono); white-space: pre-wrap; background: var(--soft); padding: 12px; border-radius: 6px; user-select: all; overflow-x: auto }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.stats div { background: var(--soft); border-radius: 4px; padding: 10px; text-align: center }
+.stats strong { display: block; font: 700 20px var(--f-mono) }
+.stats small { color: var(--muted); font-size: 12px }
+footer { text-align: center; color: var(--muted); font-size: 12px }
+
+@media (max-width: 420px) {
+  .ticket { padding: 24px 18px 20px }
+  .perf { margin-inline: -18px }
+  .odds-scale { grid-template-columns: repeat(2, 1fr) }
+  .row { grid-template-columns: minmax(0, 7em) 1fr 3.2em }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <h1 class="logo">Zilyonda <span>Bir</span></h1>
+    <span class="serial" id="serial">Bilet No. —</span>
+  </header>
+  <main id="app" class="ticket" aria-live="polite"></main>
+  <footer id="foot">Yüzdeler tahmini bir kalabalığın cevaplarına göre hesaplanır.</footer>
+</div>
+
+<script>
+/* ---------- Soru bankası ----------
+   Biçim: "Görünen ad/takma ad:ağırlık|..."  Ağırlık ≈ o cevabı veren kişi yüzdesi.
+   Ağırlığı olmayan geçerli cevaplar "zilyonda bir" sayılır. */
+const BANK = [
+{ id: "il", q: "Türkiye'de bir il", hint: "81 ilden herhangi biri", a:
+"İstanbul:22|Ankara:14|İzmir:10|Antalya:6|Bursa:4|Trabzon:3.5|Konya:3|Adana:3|Eskişehir:2.5|Gaziantep/Antep:2.5|Samsun:2|Mersin/İçel:2|Kayseri:1.5|Diyarbakır:1.5|Erzurum:1.5|Rize:1.2|Muğla:1.2|Sivas:1|Van:1|Mardin:1|Şanlıurfa/Urfa:1|Kocaeli/İzmit:1|Denizli:1|Malatya:1|Hatay/Antakya:1|Sakarya/Adapazarı:0.8|Edirne:0.8|Çanakkale:0.8|Manisa:0.6|Aydın:0.6|Tekirdağ:0.6|Zonguldak:0.5|Kahramanmaraş/Maraş:0.5|Balıkesir:0.5|Elazığ:0.5|Ordu:0.5|Giresun:0.5|Afyonkarahisar/Afyon:0.5|Kastamonu:0.4|Sinop:0.4|Nevşehir:0.4|Bolu:0.4|Adıyaman|Ağrı|Amasya|Artvin|Bilecik|Bingöl|Bitlis|Burdur|Çankırı|Çorum|Erzincan|Gümüşhane|Hakkari|Isparta|Kars|Kırklareli|Kırşehir|Kütahya|Niğde|Siirt|Tokat|Tunceli/Dersim|Uşak|Yozgat|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|Yalova|Karabük|Kilis|Osmaniye|Düzce|Muş" },
+
+{ id: "meyve", q: "Bir meyve", hint: "Ağaçtan, daldan, tropiklerden", a:
+"Elma:25|Muz:12|Çilek:9|Portakal:7|Karpuz:6|Armut:5|Kiraz:5|Üzüm:4|Şeftali:3|Mandalina:3|Kavun:2.5|Ananas:2|Kayısı:2|İncir:2|Erik:2|Nar:2|Vişne:1.5|Kivi:1.2|Ayva:1|Mango:1|Limon:1|Greyfurt:0.6|Dut:0.6|Avokado:0.5|Hindistan cevizi:0.4|Böğürtlen:0.4|Ahududu/Frambuaz:0.4|Yaban mersini/Blueberry:0.4|Hurma:0.4|Trabzon hurması/Cennet elması:0.3|Nektarin:0.3|Papaya|Liçi|Ejder meyvesi/Pitaya|Muşmula|Kızılcık|Alıç|Kumkuat|Guava|Çarkıfelek/Passion fruit|Yenidünya|Frenk üzümü|Bektaşi üzümü|Mürdüm eriği|Karambola/Yıldız meyvesi|Pomelo|Durian|Rambutan|Mangostan|Hünnap|İğde|Kuşburnu|Misket limonu/Lime|Bergamot|Dağ çileği|Ahlat|Can eriği|Kestane" },
+
+{ id: "hayvan", q: "Bir hayvan", hint: "Karada, denizde ya da havada", a:
+"Kedi:18|Köpek:16|Aslan:9|Fil:6|Kaplan:4|Zürafa:4|At:3|Tavşan:3|Maymun:3|Ayı:3|Kurt:2.5|İnek:2|Tilki:2|Yılan:2|Penguen:1.5|Zebra:1.5|Panda:1.5|Kartal:1|Koyun:1|Keçi:1|Tavuk:1|Fare:1|Balina:1|Yunus:1|Köpekbalığı:1|Timsah:0.8|Kaplumbağa:0.8|Sincap:0.8|Baykuş:0.6|Deve:0.6|Kanguru:0.6|Gergedan:0.5|Su aygırı/Hipopotam:0.5|Geyik:0.5|Eşek:0.5|Leopar:0.4|Çita:0.4|Domuz:0.4|Ördek:0.4|Kirpi:0.4|Kelebek:0.3|Arı:0.3|Karınca:0.3|Örümcek:0.3|Kurbağa:0.3|Ahtapot:0.3|Papağan:0.3|Koala:0.3|Jaguar|Puma|Vaşak|Porsuk|Gelincik|Sansar|Kunduz|Su samuru|Mors|Fok|Deniz aslanı|Ornitorenk|Karıncayiyen|Tembel hayvan|Armadillo|Okapi|Tapir|Lama|Alpaka|Yak|Bizon|Manda|Antilop|Ceylan|Gnu|Sırtlan|Çakal|Bukalemun|İguana|Kertenkele|Semender|Denizanası|Denizyıldızı|Istakoz|Yengeç|Karides|Salyangoz|Solucan|Akrep|Çekirge|Uğur böceği|Ateş böceği|Yarasa|Köstebek|Hamster|Kobay|Leylek|Flamingo|Pelikan|Tavus kuşu|Devekuşu|Şahin|Akbaba|Güvercin|Serçe|Karga|Martı|Kaz|Hindi|Kuğu|Turna|Aksolotl|Lemur|Goril|Şempanze|Orangutan|Kaplan köpekbalığı" },
+
+{ id: "renk", q: "Bir renk", hint: "Gökkuşağının içi de dışı da serbest", a:
+"Kırmızı:22|Mavi:20|Yeşil:12|Sarı:9|Mor:7|Siyah:6|Beyaz:5|Turuncu:5|Pembe:5|Kahverengi:2|Gri:2|Lacivert:1.5|Turkuaz:1|Bordo:1|Lila:0.5|Eflatun:0.4|Bej:0.4|Altın/Altın sarısı:0.4|Gümüş:0.4|Krem:0.3|Haki:0.3|Fuşya:0.3|Magenta:0.2|Camgöbeği/Cyan:0.2|Leylak|Somon|Mercan|Zeytin yeşili|Hardal|Fildişi|Petrol mavisi|Çivit mavisi/İndigo|Şarap kırmızısı|Vişneçürüğü|Ten rengi|Füme|Antrasit|Kiremit|Tarçın|Kızıl|Al|Ak|Kara|Gök mavisi|Nane yeşili/Mint|Fıstık yeşili|Zümrüt yeşili|Ekru|Pudra|Toz pembe|Şampanya|Bakır|Bronz|Kestane|Kobalt mavisi|Safran sarısı|Limon sarısı|Ultramarin|Lavanta" },
+
+{ id: "ulke", q: "Bir ülke", hint: "Dünyanın herhangi bir yerinden", a:
+"Türkiye:12|Almanya:10|Amerika/ABD/Amerika Birleşik Devletleri:9|Fransa:7|İngiltere/Birleşik Krallık:6|İtalya:5|Japonya:4|Rusya:4|Çin:3.5|İspanya:3|Yunanistan:2.5|Brezilya:2|Kanada:2|Azerbaycan:2|Hollanda:1.5|Mısır:1.5|Hindistan:1.2|Arjantin:1|Portekiz:1|Meksika:1|Avustralya:1|İsviçre:1|Güney Kore/Kore:1|İran:1|Irak:0.8|Suriye:0.8|Belçika:0.6|Avusturya:0.6|İsveç:0.6|Norveç:0.6|Bulgaristan:0.6|Gürcistan:0.6|Ukrayna:0.5|Polonya:0.5|Finlandiya:0.5|Danimarka:0.5|Kazakistan:0.5|KKTC/Kuzey Kıbrıs/Kıbrıs:0.5|Özbekistan:0.4|Pakistan:0.4|Suudi Arabistan:0.4|Katar:0.4|Romanya:0.4|Macaristan:0.3|Çekya/Çek Cumhuriyeti:0.3|Fas:0.3|Tunus:0.3|Cezayir:0.3|Libya:0.3|İsrail:0.3|Filistin:0.3|Ürdün:0.3|Lübnan:0.3|Endonezya:0.3|Malezya:0.3|Tayland:0.3|Vietnam:0.3|Kolombiya:0.3|Şili:0.3|Peru:0.3|Güney Afrika:0.3|Yeni Zelanda:0.3|İrlanda:0.3|Nijerya:0.2|Arnavutluk|Andorra|Angola|Afganistan|Bahreyn|Bangladeş|Belarus/Beyaz Rusya|Bolivya|Bosna Hersek|Botsvana|Brunei|Butan|Çad|Ekvador|El Salvador|Eritre|Ermenistan|Estonya|Etiyopya|Fiji|Filipinler|Gabon|Gambiya|Gana|Gine|Guatemala|Haiti|Hırvatistan|Honduras|İzlanda|Jamaika|Kamboçya|Kamerun|Karadağ|Kenya|Kırgızistan|Kosova|Kosta Rika|Kuveyt|Kuzey Kore|Kuzey Makedonya/Makedonya|Küba|Laos|Letonya|Lihtenştayn|Litvanya|Lüksemburg|Madagaskar|Malavi|Maldivler|Mali|Malta|Moğolistan|Moldova|Monako|Mozambik|Myanmar|Namibya|Nepal|Nikaragua|Nijer|Panama|Paraguay|Ruanda|San Marino|Senegal|Sırbistan|Singapur|Slovakya|Slovenya|Somali|Sri Lanka|Sudan|Tacikistan|Tanzanya|Togo|Tonga|Türkmenistan|Uganda|Umman|Uruguay|Vatikan|Venezuela|Yemen|Zambiya|Zimbabve|Birleşik Arap Emirlikleri/BAE|Mauritius|Seyşeller|Sierra Leone|Liberya|Fildişi Sahili|Burkina Faso|Benin|Kongo|Burundi|Cibuti|Lesotho|Esvatini/Svaziland|Papua Yeni Gine|Samoa|Vanuatu|Kiribati|Tuvalu|Nauru|Palau|Marshall Adaları|Mikronezya|Solomon Adaları|Doğu Timor|Bahamalar|Barbados|Dominika|Grenada|Trinidad ve Tobago|Surinam|Guyana|Belize|Yeşil Burun Adaları|Komorlar|Moritanya|Gine-Bissau|Ekvator Ginesi|Orta Afrika Cumhuriyeti|Güney Sudan|Sao Tome ve Principe|Dominik Cumhuriyeti|Saint Lucia|Tayvan" },
+
+{ id: "yemek", q: "Bir Türk yemeği", hint: "Tatlı hariç; çorba, kebap, zeytinyağlı serbest", a:
+"Lahmacun:9|Mantı:9|Döner:8|Karnıyarık:6|İskender:6|Kuru fasulye:6|Sarma/Yaprak sarma:5|Dolma/Biber dolması:5|Köfte:4|Pide:4|Adana kebap/Adana:4|İmam bayıldı:3|Mercimek çorbası:3|Menemen:3|Kebap:3|Hünkar beğendi:2|Pilav:2|Musakka:2|Çiğ köfte:2|Börek:2|Etli ekmek:1.5|Tantuni:1.5|Gözleme:1.5|Kumpir:1|Kokoreç:1|Hamsi tava/Hamsi:1|Kısır:0.8|Ezogelin çorbası/Ezogelin:0.8|Mücver:0.7|İçli köfte:0.5|Tavuk sote:0.5|Türlü:0.5|Taze fasulye:0.5|Midye dolma:0.5|Balık ekmek:0.5|Simit:0.5|Patlıcan kebabı:0.4|Testi kebabı:0.4|Beyti:0.4|Ali Nazik:0.4|Cağ kebabı:0.4|Urfa kebap:0.4|Kuzu tandır/Tandır:0.4|Su böreği:0.4|Tas kebabı:0.3|Arnavut ciğeri:0.3|Kuymak/Mıhlama:0.3|Keşkek:0.3|Hamsili pilav|Perde pilavı|Yuvarlama|Analı kızlı|Kaburga dolması|Elbasan tava|Tarhana çorbası/Tarhana|Yayla çorbası|İşkembe çorbası|Kelle paça/Paça çorbası|Bulgur pilavı|Kuru köfte|İnegöl köfte|Akçaabat köfte|Tekirdağ köftesi|Kadınbudu köfte|İzmir köfte|Islama köfte|Saray kebabı|Orman kebabı|Şiş kebap/Şiş|Çöp şiş|Kuzu kapama|Lahana sarması|Zeytinyağlı pırasa/Pırasa|Zeytinyağlı enginar/Enginar|Barbunya|Ciğer|Kumru|Pastırma|Sucuklu yumurta|Erişte|Hingel|Keledoş|Oruk|Sıkma|Bazlama|Çılbır|Şakşuka|Patates oturtma|Fellah köftesi|Cantık|Tirit|Ankara tava|Kuşbaşı|Sulu köfte|Ekşili köfte" },
+
+{ id: "gokcismi", q: "Güneş Sistemi'nde bir gök cismi", hint: "Gezegen, uydu, cüce gezegen…", a:
+"Dünya:20|Mars:18|Jüpiter:10|Satürn:8|Venüs:7|Güneş:7|Ay:7|Merkür:4|Plüton:4|Neptün:4|Uranüs:3.5|Ceres:0.3|Titan:0.3|Europa/Avrupa:0.2|Halley kuyruklu yıldızı/Halley:0.2|Eris|Haumea|Makemake|İo/Io|Ganymede/Ganimet|Callisto/Kallisto|Enceladus|Triton|Phobos/Fobos|Deimos|Charon/Haron|Vesta|Pallas|Sedna|Miranda|Oberon|Titania|Mimas|Rhea|Iapetus|Dione|Hyperion|Umbriel|Ariel|Hygiea|Quaoar|Orcus|Arrokoth|Hale-Bopp" },
+
+{ id: "sebze", q: "Bir sebze", hint: "Pazar tezgâhında ne varsa", a:
+"Domates:15|Patates:14|Salatalık/Hıyar:9|Havuç:9|Soğan:6|Biber:6|Patlıcan:6|Ispanak:5|Kabak:4|Brokoli:3|Marul:3|Fasulye/Taze fasulye:2|Bezelye:2|Lahana:2|Karnabahar:2|Pırasa:2|Sarımsak:1.5|Mısır:1.5|Turp:1|Bamya:1|Pancar:0.8|Enginar:0.8|Kereviz:0.8|Maydanoz:0.7|Roka:0.5|Mantar:0.5|Balkabağı:0.4|Tere:0.3|Dereotu:0.3|Semizotu:0.3|Pazı:0.3|Brüksel lahanası:0.3|Kuşkonmaz:0.3|Bakla:0.3|Nane:0.3|Börülce|Şalgam|Yer elması|Tatlı patates|Kırmızı lahana|Karalahana|Rezene|Taze soğan/Yeşil soğan|Labada|Isırgan|Hindiba|Acur|Kıvırcık|Ebegümeci|Kuzukulağı|Madımak|Turp otu|Kale|Pak choi|Kolrabi|Asma yaprağı|Cibes|Kenger" },
+
+{ id: "enstruman", q: "Bir müzik aleti", hint: "Telli, nefesli, vurmalı…", a:
+"Gitar/Elektro gitar:22|Piyano:18|Keman:12|Bağlama/Saz:9|Davul:7|Flüt/Blok flüt:5|Ney:3|Ud:3|Darbuka:2.5|Kanun:2|Akordeon:1.5|Zurna:1.5|Kemençe:1.5|Bateri:1.5|Klarnet:1.5|Saksafon:1.5|Trompet:1.2|Çello/Viyolonsel:1|Arp:0.8|Org:0.5|Mızıka/Armonika:0.5|Kontrbas:0.4|Bas gitar:0.4|Mandolin:0.4|Def:0.4|Kaval:0.4|Ukulele:0.4|Tambur:0.3|Mey:0.3|Tulum:0.3|Obua:0.3|Trombon:0.3|Tuba:0.3|Ksilofon:0.3|Banjo:0.3|Melodika:0.3|Fagot:0.2|Korno:0.2|Viyola:0.2|Marimba|Vibrafon|Çeng|Rebap|Santur|Sitar|Tef|Zil|Kudüm|Bendir|Klavsen|Kalimba|Didgeridoo|Gayda|Timpani|Trampet|Tabla|Kastanyet|Üçgen/Triangle|Marakas|Cura|Sentezleyici/Synthesizer/Synth|Cümbüş|Kabak kemane|Çelesta|Hang|Kopuz|Dombra|Balalayka" },
+
+{ id: "spor", q: "Bir spor dalı", hint: "Olimpik olması şart değil", a:
+"Futbol:30|Basketbol:16|Voleybol:12|Tenis:6|Yüzme:5|Güreş:3|Boks:3|Hentbol:2|Atletizm:2|Bisiklet:1.5|Kayak:1.5|Masa tenisi/Pinpon:1.5|Golf:1|Okçuluk:1|Satranç:1|Jimnastik:1|Halter:0.8|Karate:0.8|Judo:0.6|Tekvando:0.6|Badminton:0.5|Eskrim:0.4|Sörf:0.4|Buz pateni/Patinaj:0.4|Buz hokeyi/Hokey:0.4|Beyzbol:0.4|Ragbi:0.4|Kürek:0.3|Yelken:0.3|Kaykay:0.3|Amerikan futbolu:0.3|Kriket:0.3|Sutopu/Su topu:0.3|Dalış:0.3|Binicilik:0.3|Bilardo:0.3|Bowling:0.3|Dart:0.3|Polo|Snowboard|Kick boks/Kickboks|Muay thai|MMA|Triatlon|Maraton|Dağcılık|Tırmanış|Paraşüt|Yamaç paraşütü|Kano|Rafting|Curling|Kızak|Biatlon|Modern pentatlon/Pentatlon|Cirit|Aikido|Kung fu|Squash|Futsal|Plaj voleybolu|Sumo|Oryantiring|Formula 1|Ralli|Karting|Paten|Halat çekme|Yağlı güreş|Tenis masası|Padel|Frizbi|Bocce|Lakros|Netbol|Softbol|Sinkronize yüzme|Kiteboard|Bungee" },
+
+{ id: "cicek", q: "Bir çiçek", hint: "Bahçeden, saksıdan, dağdan", a:
+"Gül:35|Lale:15|Papatya:12|Menekşe:5|Karanfil:5|Orkide:4|Ayçiçeği:3|Nergis:3|Sümbül:2.5|Zambak/Lilyum:2|Kardelen:1.5|Gelincik:1.5|Leylak:1.5|Manolya:1.5|Yasemin:1.5|Begonvil:1|Lavanta:1|Ortanca:0.5|Sardunya/Itır:0.5|Nilüfer/Lotus:0.5|Kasımpatı/Krizantem:0.4|Şebboy:0.4|Glayöl:0.3|Frezya:0.3|Gardenya|Akasya|Hanımeli|Begonya|Camgüzeli|Petunya|Kadife çiçeği|Aslanağzı|Çiğdem|Süsen|Şakayık|Yıldız çiçeği/Dahlia|Kamelya|Açelya|Kiraz çiçeği/Sakura|Hercai menekşe|Mor salkım/Wisteria|Unutma beni|Ateş çiçeği|Atatürk çiçeği|Gala/Kala|Anemon|Hüsnüyusuf|Gazanya|Fulya|Mimoza|Zinya|Lobelya|Kantaron|Hatmi|Ebegümeci|Sığırkuyruğu|Edelweiss/Aslanpençesi|Kokulu sabuncu|Lüpen|Çuha çiçeği|Kaktüs çiçeği|Nilüfer çiçeği|Begonya çiçeği" },
+
+{ id: "meslek", q: "Bir meslek", hint: "Ofisten tarlaya, her iş olur", a:
+"Doktor/Hekim:20|Öğretmen:18|Mühendis:8|Avukat:6|Polis:5|Hemşire:4|Aşçı:3|Pilot:3|Asker:2|Mimar:2|Hakim/Yargıç:1.5|Diş hekimi/Dişçi:1.5|Eczacı:1.5|Yazılımcı/Programcı/Yazılım mühendisi:1.5|Berber/Kuaför:1.5|İtfaiyeci:1.5|Çiftçi:1.2|Şoför:1|Garson:1|Kasap:0.8|Fırıncı:0.8|Terzi:0.8|Muhasebeci:0.8|Gazeteci:0.8|Veteriner:0.8|Psikolog:0.8|Oyuncu/Aktör:0.7|Şarkıcı:0.6|Ressam:0.5|Yazar:0.5|Bankacı:0.5|Marangoz:0.5|Elektrikçi:0.5|Tesisatçı:0.4|Bakkal:0.4|Postacı:0.4|Hostes/Kabin memuru:0.4|Fotoğrafçı:0.4|Kaptan:0.3|Bilim insanı:0.3|Astronot:0.3|Akademisyen:0.3|Diyetisyen:0.3|Fizyoterapist:0.3|Savcı:0.3|Cerrah:0.3|Ebe:0.2|Noter:0.2|Arkeolog:0.2|Kimyager:0.2|Biyolog|Fizikçi|Matematikçi|Tarihçi|Çevirmen/Tercüman|Rehber|Kütüphaneci|Bekçi|Çoban|Balıkçı|Madenci|İnşaat işçisi|Boyacı|Sıvacı|Camcı|Kaportacı|Tamirci|Kunduracı/Ayakkabıcı|Saatçi|Kuyumcu|Manav|Simitçi|Çaycı|Kapıcı|Temizlikçi|Güvenlik görevlisi|Dalgıç|Cankurtaran|Hakem|Antrenör|Futbolcu|Dansçı|Müzisyen|Besteci|Yönetmen|Senarist|Editör|Grafiker|Moda tasarımcısı|Manken|Sunucu|Spiker|Pazarlamacı|Emlakçı|Sigortacı|Ekonomist|Sosyolog|Filozof|İmam|Müezzin|Pastacı|Barista|Barmen|Kasiyer|Kurye|Taksici|Makinist|Gemici|Jeolog|Astronom|Meteorolog|Diplomat|Büyükelçi|Kaymakam|Vali|Milletvekili|Sihirbaz|Palyaço|Akrobat|Heykeltıraş|Çömlekçi|Dokumacı|Halıcı|Arıcı|Bahçıvan|Peyzaj mimarı|Ormancı|Gözlükçü/Optisyen|Anestezi uzmanı|Radyolog|Laborant|Paramedik|Odyolog|Kalaycı|Nalbant|Semerci|Bakırcı|Lokantacı|Kasaplık|Hamal" },
+
+{ id: "organ", q: "Vücudumuzda bir organ", hint: "İç organlar, duyu organları, bezler", a:
+"Kalp:30|Beyin:15|Akciğer:12|Karaciğer:9|Böbrek:8|Mide:7|Göz:3|Bağırsak:3|Deri/Cilt:2|Dalak:2|Pankreas:2|Safra kesesi:1|Mesane/İdrar kesesi:0.8|Dil:0.8|Kulak:0.6|Apandis:0.6|Burun:0.5|Tiroit/Tiroid:0.5|Yemek borusu:0.4|Omurilik:0.3|Rahim:0.3|Yumurtalık:0.2|Prostat:0.2|Böbrek üstü bezi/Böbreküstü bezi:0.2|Hipofiz:0.2|Timüs|Gırtlak|Soluk borusu|Yutak|Kalın bağırsak|İnce bağırsak|Onikiparmak bağırsağı|Beyincik|Hipotalamus|Epifiz|Diyafram|Lenf düğümü|Bademcik|Paratiroit|Tükürük bezi|Testis|Plasenta|Omurilik soğanı|Kemik iliği" },
+
+{ id: "baskent", q: "Bir başkent", hint: "Herhangi bir ülkenin başkenti", a:
+"Ankara:20|Paris:15|Londra:10|Berlin:8|Roma:6|Tokyo:5|Moskova:4|Madrid:3|Washington:3|Bakü:2.5|Atina:2|Pekin:2|Viyana:1.5|Amsterdam:1.5|Lefkoşa:1.2|Kahire:1.2|Brüksel:1|Lizbon:1|Prag:1|Budapeşte:1|Seul:1|Ottawa:0.6|Bern:0.6|Tahran:0.6|Bağdat:0.6|Şam:0.6|Tiflis:0.6|Sofya:0.6|Kanberra:0.5|Bükreş:0.5|Varşova:0.5|Stockholm:0.5|Oslo:0.5|Kopenhag:0.5|Helsinki:0.5|Kiev/Kyiv:0.5|Dublin:0.4|Astana:0.4|Taşkent:0.4|Buenos Aires:0.4|Riyad:0.3|Doha:0.3|Abu Dabi:0.3|Yeni Delhi/Delhi:0.3|Brasilia:0.3|Meksiko/Mexico City:0.3|Lima|Santiago|Bogota|Karakas|Montevideo|Quito|La Paz|Asuncion|Havana|Tunus|Rabat|Cezayir|Trablus|Hartum|Addis Ababa|Nairobi|Pretorya|Abuja|Akra|Dakar|Kampala|Kigali|Luanda|Bişkek|Duşanbe|Aşkabat|Kabil|İslamabad|Katmandu|Dakka|Bangkok|Hanoi|Kuala Lumpur|Cakarta|Manila|Singapur|Wellington|Ulan Batur|Pyongyang|Taipei|Erivan|Kişinev|Minsk|Vilnius|Riga|Tallinn|Bratislava|Ljubljana|Zagreb|Belgrad|Saraybosna|Podgorica|Üsküp|Tiran|Priştine|Valletta|Lüksemburg|Monako|Andorra la Vella|Reykjavik|Beyrut|Amman|Sana|Maskat|Kuveyt|Manama|Kolombo|Male|Vaduz|San Marino|Vatikan|Phnom Penh|Vientiane|Naypyidaw|Thimphu|Antananarivo|Maputo|Lusaka|Harare|Windhoek|Gaborone|Dodoma|Mogadişu|Asmara|Cibuti|Nuakşot|Bamako|Niamey|Yaounde|Kinşasa|Brazzaville|Libreville|Lome|Porto Novo|Monrovia|Freetown|Konakri|Banjul|Ouagadougou|Abidin/Yamoussoukro|Port Moresby|Suva|Nuku'alofa|Kingston|Panama|San Jose|Managua|Tegucigalpa|Guatemala|San Salvador|Belmopan|Santo Domingo|Port-au-Prince|Nassau|Georgetown|Paramaribo|Sucre|Ramallah|Kudüs" },
+
+{ id: "element", q: "Periyodik tablodan bir element", hint: "Türkçe adıyla", a:
+"Oksijen:18|Hidrojen:15|Karbon:10|Demir:8|Altın:7|Azot/Nitrojen:5|Helyum:4|Gümüş:4|Bakır:3|Sodyum:2.5|Kalsiyum:2|Uranyum:2|Klor:1.5|Potasyum:1.5|Alüminyum:1.5|Magnezyum:1.5|Kurşun:1.2|Cıva:1|Çinko:1|Neon:1|Fosfor:1|Kükürt:1|Flor:0.8|Silisyum:0.6|Platin:0.6|Lityum:0.6|Plütonyum:0.5|İyot:0.5|Nikel:0.4|Kalay:0.4|Titanyum:0.4|Argon:0.4|Bor:0.4|Krom:0.3|Brom:0.3|Kobalt:0.3|Radyum:0.3|Radon:0.2|Kripton:0.2|Ksenon:0.2|Manganez:0.2|Tungsten/Volfram:0.2|Berilyum:0.2|Arsenik:0.2|Selenyum|Germanyum|Galyum|Skandiyum|Vanadyum|Rubidyum|Stronsiyum|İtriyum|Zirkonyum|Niyobyum|Molibden|Teknesyum|Rutenyum|Rodyum|Paladyum|Kadmiyum|İndiyum|Antimon|Tellür|Sezyum|Baryum|Lantan|Seryum|Neodim/Neodimyum|Praseodim|Prometyum|Samaryum|Europyum/Avrupyum|Gadolinyum|Terbiyum|Disprosyum|Holmiyum|Erbiyum|Tulyum|İterbiyum|Lutesyum|Hafniyum|Tantal|Renyum|Osmiyum|İridyum|Talyum|Bizmut|Polonyum|Astatin|Fransiyum|Aktinyum|Toryum|Protaktinyum|Neptünyum|Amerikyum|Küriyum|Berkelyum|Kaliforniyum|Aynştaynyum/Einsteinyum|Fermiyum|Mendelevyum|Nobelyum|Lavrensiyum|Rutherfordiyum|Dubniyum|Seaborgiyum|Bohriyum|Hassiyum|Meitneryum|Darmstadtiyum|Röntgenyum|Kopernikyum|Nihonyum|Flerovyum|Moskovyum|Livermoryum|Tennesin|Oganesson" },
+
+{ id: "icecek", q: "Bir içecek", hint: "Sıcak, soğuk, köpüklü, keyfine göre", a:
+"Çay:25|Kahve:15|Su:10|Ayran:8|Kola:6|Meyve suyu:4|Süt:4|Limonata:3|Şalgam/Şalgam suyu:2|Soda/Maden suyu/Maden sodası:2|Boza:1.5|Sahlep/Salep:1.5|Türk kahvesi:1.5|Gazoz:1.5|Portakal suyu:1|Soğuk çay/Ice tea:1|Şerbet:0.6|Sıcak çikolata:0.6|Bira:0.6|Kefir:0.5|Milkshake:0.5|Ihlamur:0.5|Rakı:0.5|Şarap:0.5|Vişne suyu:0.5|Smoothie:0.4|Viski:0.3|Votka/Vodka:0.3|Kakao:0.3|Espresso:0.3|Latte:0.3|Kapuçino/Cappuccino:0.3|Hoşaf/Komposto:0.3|Nar suyu:0.3|Frappe:0.2|Enerji içeceği:0.2|Kombucha|Matcha|Kımız|Demirhindi şerbeti|Gilaburu|Meyan şerbeti|Menengiç kahvesi|Dibek kahvesi|Mırra|Ada çayı|Papatya çayı|Kuşburnu çayı|Yeşil çay|Mate|Havuç suyu|Cin|Tekila|Rom|Konyak|Şampanya|Likör|Mojito|Limon suyu|Elma suyu|Şıra|Kızılcık şerbeti|Hardaliye|Sütlü kahve|Americano|Ayva suyu" },
+
+{ id: "mutfak", q: "Bir mutfak eşyası", hint: "Çekmecede, tezgâhta, dolapta", a:
+"Çatal:15|Kaşık:15|Bıçak:12|Tencere:10|Tava:8|Tabak:6|Bardak:5|Çaydanlık:4|Kepçe:2|Cezve:2|Spatula:1.5|Rende:1.5|Oklava/Merdane:1.5|Süzgeç/Kevgir:1.5|Kesme tahtası:1|Fincan:1|Kase:1|Fırın:1|Buzdolabı:1|Düdüklü tencere:0.8|Mikser:0.8|Blender:0.8|Kupa:0.6|Tost makinesi:0.6|Bulaşık makinesi:0.6|Mikrodalga:0.6|Tepsi/Fırın tepsisi:0.5|Çırpma teli/Çırpıcı:0.4|Maşa:0.4|Sürahi:0.4|Havan:0.3|Tirbuşon:0.3|Konserve açacağı:0.3|Termos:0.3|Demlik:0.3|Huni:0.2|Sac|Güveç|Yağdanlık|Tuzluk|Biberlik|Peçetelik|Ekmek kutusu|Satır|Masat|Soyacak/Soyma bıçağı|Sarımsak ezici|Limon sıkacağı|Narenciye sıkacağı|Mutfak tartısı/Tartı|Ölçü kabı|Kahve makinesi|Kettle/Su ısıtıcısı|Airfryer|Ocak|Davlumbaz|Kıyma makinesi|Mutfak robotu/Robot|Waffle makinesi|Wok|Krep tavası|Izgara|Mangal|Semaver|Sahan|Bakraç|Kazan|Sefer tası|Çay kaşığı|Tatlı kaşığı|Servis tabağı|Önlük|Fırın eldiveni|Bulaşık süngeri|Streç film|Alüminyum folyo|Pişirme kağıdı|Kürdan|Kek kalıbı/Kalıp|Pasta fırçası|Termometre|Yumurta pişirici|Buz kalıbı|Şişe açacağı|Çay süzgeci|Kahve değirmeni|Baharatlık" },
+
+{ id: "kus", q: "Bir kuş", hint: "Kafeste ya da gökyüzünde", a:
+"Kartal:12|Serçe:10|Güvercin:9|Karga:8|Baykuş:7|Martı:6|Papağan:6|Penguen:4|Leylek:4|Tavuk:3|Kumru:3|Muhabbet kuşu:3|Şahin:3|Bülbül:3|Kanarya:3|Flamingo:2|Tavus kuşu:2|Devekuşu:2|Ördek:2|Kaz:1.5|Hindi:1.5|Kuğu:1.5|Akbaba:1.5|Saksağan:1.5|Kırlangıç:1.5|Doğan:1|Pelikan:1|Ağaçkakan:0.8|Sinek kuşu/Kolibri:0.8|Atmaca:0.6|Turna:0.6|Keklik:0.6|Bıldırcın:0.5|Saka:0.4|İskete|Florya|Çalıkuşu|Kızılgerdan|Ardıç kuşu|Tarla kuşu|Sığırcık|Ebabil|Sakarmeke|Balıkçıl|Karabatak|Albatros|Kondor|Tukan|Kivi|Emu|Kazuar|Toy kuşu|Sülün|Kelaynak/İbis|İbibik/Hüthüt|Arıkuşu|Yalıçapkını|Guguk kuşu|Kakadu|Ara papağanı|Kerkenez|Çaylak|Puhu|Kukumav|Yaban ördeği|Angut|Telli turna|Bayağı incir kuşu|Karatavuk|Kuyrukkakan|Alakarga|Sakallı akbaba|Kuzgun|Ötleğen|Boz baykuş|Boğmaklı|Alaca balıkçıl|Bataklık kırlangıcı" },
+
+{ id: "tatli", q: "Bir tatlı", hint: "Şerbetli, sütlü ya da hamur işi", a:
+"Baklava:25|Künefe:10|Sütlaç:8|Kadayıf:4|Kazandibi:4|Revani:4|Tulumba:4|Lokum:3|Aşure:3|Profiterol:3|Muhallebi:3|Helva:3|Şekerpare:3|Trileçe:2.5|Tiramisu:2|Cheesecake:2|Dondurma:2|Güllaç:2|Lokma:2|Kemalpaşa:1|Puding:1|Keşkül:1|Tavukgöğsü:1|Supangle:1|Ekmek kadayıfı:1|Kabak tatlısı:1|Pasta:1|Kek:1|Kurabiye:0.8|Ayva tatlısı:0.7|İrmik helvası:0.6|Katmer:0.6|Sufle:0.6|Pişmaniye:0.6|Höşmerim:0.5|Brownie:0.5|Magnolia:0.5|Cevizli sucuk:0.5|Pestil:0.4|Şöbiyet:0.4|Fıstıklı sarma|Kalburabastı|Hanım göbeği|Dilber dudağı|Vezir parmağı|Zerde|Peynir tatlısı|Lor tatlısı|Paşa lokumu|Kaymaklı kayısı|Cezerye|Pamuk helva/Pamuk şeker|Akide şekeri|Macun|Halka tatlısı|Saray sarması|Burma kadayıf|Makaron|Ekler|Waffle|Krep|Donut|Mozaik pasta|Islak kek|Sakızlı muhallebi|Su muhallebisi|Kalbura basma|Bülbül yuvası|Soğuk baklava|Kar helvası|Gaziantep katmeri|Tel kadayıf|Sarığı burma|Kaymaklı ekmek kadayıfı|Elmalı turta|Tahinli çörek|Hurma tatlısı|Kemalpaşa tatlısı|Höşmerim tatlısı" },
+
+{ id: "ders", q: "Bir okul dersi", hint: "İlkokuldan liseye", a:
+"Matematik:30|Türkçe:15|Fen bilgisi/Fen bilimleri/Fen:8|Tarih:8|Coğrafya:6|İngilizce:6|Fizik:5|Kimya:4|Biyoloji:4|Beden eğitimi:4|Müzik:2|Resim/Görsel sanatlar:2|Edebiyat:2|Sosyal bilgiler:2|Felsefe:1|Din kültürü:1|Almanca:0.8|Geometri:0.8|Bilişim/Bilgisayar:0.8|İnkılap tarihi:0.5|Hayat bilgisi:0.4|Psikoloji:0.3|Sosyoloji:0.3|Mantık:0.3|Trafik:0.3|Rehberlik:0.3|Teknoloji ve tasarım:0.3|Fransızca:0.3|Arapça|Kodlama|Astronomi|Ekonomi|Sağlık bilgisi|Milli güvenlik|Dil ve anlatım|Osmanlıca|Okuma becerileri|Kuran-ı Kerim|Peygamberimizin hayatı|Proje|Demokrasi ve insan hakları|Girişimcilik|Medya okuryazarlığı|Zeka oyunları|Tarım|İspanyolca|Rusça|Japonca|Çince|Halk kültürü|Drama" },
+
+{ id: "dil", q: "Bir dil", hint: "Konuşulan ya da konuşulmuş", a:
+"İngilizce:25|Türkçe:15|Almanca:12|Fransızca:8|İspanyolca:7|Rusça:5|Arapça:5|İtalyanca:4|Japonca:4|Çince:3.5|Korece:2|Kürtçe:2|Farsça:1.5|Yunanca:1.5|Portekizce:1|Azerice:1|Latince:0.8|Hollandaca:0.6|İbranice:0.4|Hintçe:0.4|Lazca:0.4|Ermenice:0.3|Gürcüce:0.3|Bulgarca:0.3|İsveççe:0.3|Norveççe|Danca|Fince|Macarca|Lehçe|Çekçe|Romence|Sırpça|Hırvatça|Boşnakça|Arnavutça|Ukraynaca|Kazakça|Özbekçe|Kırgızca|Türkmence|Tatarca|Uygurca|Moğolca|Urduca|Bengalce|Tamilce|Tayca|Vietnamca|Endonezce|Malayca|Svahili|Esperanto|İzlandaca|İrlandaca|Galce|Baskça|Katalanca|Estonca|Letonca|Litvanca|Slovence|Slovakça|Makedonca|Çerkezce|Abazaca|Süryanice|Zazaca|Tagalogca/Filipince|Sanskritçe|Osmanlıca|Gagavuzca|Afrikanca|Amharca|Peştuca|Pencapça|Hawaii dili|Maori dili|Yidiş|Ladino|Kırım Tatarcası|Başkurtça|Çuvaşça|Yakutça|Aramice|Hititçe|Sümerce|Kopt dili|Klingonca" },
+
+{ id: "gol", q: "Türkiye'de bir göl ya da baraj gölü", hint: "“Gölü” yazmasan da olur", a:
+"Van Gölü/Van:30|Tuz Gölü/Tuz:20|Abant Gölü/Abant:6|Eğirdir Gölü/Eğirdir:6|Beyşehir Gölü/Beyşehir:5|Salda Gölü/Salda:5|Sapanca Gölü/Sapanca:5|Uzungöl:3|İznik Gölü/İznik:3|Manyas Gölü/Kuş Gölü/Kuşgölü:1.5|Burdur Gölü/Burdur:1.5|Uluabat Gölü/Uluabat:1|Bafa Gölü/Bafa:1|Hazar Gölü/Hazar:1|Çıldır Gölü/Çıldır:1|Mogan Gölü/Mogan:0.8|Eymir Gölü/Eymir:0.8|Gölcük:0.8|Yedigöller:0.8|Nemrut Krater Gölü/Nemrut:0.8|Akşehir Gölü/Akşehir:0.5|Acıgöl:0.5|Sera Gölü/Sera:0.5|Küçükçekmece Gölü/Küçükçekmece:0.5|Atatürk Barajı:0.5|Büyükçekmece Gölü/Büyükçekmece:0.4|Terkos Gölü/Terkos:0.4|Erçek Gölü/Erçek|Balık Gölü|Aktaş Gölü|Kovada Gölü/Kovada|Işıklı Gölü|Marmara Gölü|Seyfe Gölü|Karagöl|Tortum Gölü/Tortum|Keban Barajı/Keban|Ilısu Barajı/Ilısu|Köyceğiz Gölü/Köyceğiz|Kuyucuk Gölü|Akgöl|Sülüklü Göl|Hafik Gölü|Tödürge Gölü|Ağgöl|Gala Gölü|Meke Gölü/Meke|Ilgın Gölü|Suğla Gölü|Karamık Gölü|Akyatan Gölü|Bolluk Gölü|Ercek|Kaz Gölü|Gölbaşı Gölü|Karakaya Barajı|Hirfanlı Barajı|Sarıyar Barajı|Ömerli Barajı|Altınkaya Barajı|Deriner Barajı|Uzungöl Gölü" },
+
+{ id: "sarkici", q: "Bir Türk şarkıcı ya da grup", hint: "Her dönemden, her türden", a:
+"Tarkan:20|Sezen Aksu/Sezen:15|Ajda Pekkan/Ajda:6|Barış Manço:6|Müslüm Gürses/Müslüm:5|İbrahim Tatlıses:5|Zeki Müren:5|Hadise:3|Mustafa Sandal:3|Sertab Erener:3|Sıla:2.5|Cem Karaca:2.5|Kenan Doğulu:2|Mabel Matiz:2|Teoman:2|Gülşen:2|Hande Yener:2|Ebru Gündeş:2|Neşet Ertaş:2|Ahmet Kaya:2|Orhan Gencebay:2|Bergen:1.5|Edis:1.5|Murat Boz:1.5|Şebnem Ferah:1.5|Bülent Ersoy:1.5|Ferdi Tayfur:1.5|Haluk Levent:1.2|Yalın:1|Göksel:1|Nilüfer:1|Kayahan:1|Aşık Veysel:1|Kazım Koyuncu:1|Duman:1|MFÖ:1|Ezhel:1|Ceza:1|Sagopa Kajmer/Sagopa:1|Demet Akalın:1|Emel Sayın:0.8|Mor ve Ötesi:0.8|maNga/Manga:0.8|Erkin Koray:0.6|Selda Bağcan:0.6|Simge:0.6|Aleyna Tilki:0.6|Candan Erçetin:0.6|Cem Adrian:0.6|Melike Şahin:0.6|Yıldız Tilbe:0.6|Mahsun Kırmızıgül:0.6|Emre Aydın:0.6|Athena:0.5|Gripin:0.5|Ben Fero:0.5|Uzi:0.5|Semicenk:0.5|Funda Arar:0.5|Fikret Kızılok:0.4|Zeynep Bastık:0.4|Levent Yüksel:0.4|Ferhat Göçer:0.4|Kıraç:0.4|Azer Bülbül:0.4|Model:0.3|Pinhani:0.3|Kargo:0.3|Redd:0.3|Yüksek Sadakat:0.3|Zerrin Özer|Pentagram/Mezarkabul|Kurban|Ozan Doğulu|Özdemir Erdoğan|Erol Evgin|Barış Akarsu|Ayşe Hatun Önal|İzel|Coşkun Sabah|Muazzez Ersoy|Hakan Altun|Ebru Yaşar|Kubat|Bengü|Ziynet Sali|Nazan Öncel|Tanju Okan|Ali Rıza Binboğa|Grup Yorum|Moğollar|Ayna|Baba Zula|Gaye Su Akyol|Can Bonomo|Murat Dalkılıç|Oğuzhan Koç|Ercan Saatçi|Ümit Besen|Gökhan Kırdar|Feridun Düzağaç|Kalben|Dolu Kadehi Ters Tut|Adamlar|Büyük Ev Ablukada|Altın Gün|Seksendört|Hayko Cepkin|Cem Belevi|Nükhet Duru|Sezen Cumhur Önal|Müzeyyen Senar|Safiye Ayla|Hamiyet Yüceses|Fazıl Say|Mercan Dede|Ezginin Günlüğü" },
+
+{ id: "agac", q: "Bir ağaç", hint: "Ormandan, bahçeden, parktan", a:
+"Çam:15|Meşe:10|Çınar:10|Kavak:6|Söğüt:6|Ceviz:5|Zeytin:5|Ladin:3|Köknar:3|Sedir:3|Ihlamur:3|Kayın:2.5|Akasya:2|Huş:2|Kestane:1.5|Selvi/Servi:1.5|Palmiye:1.5|Dişbudak:1|Gürgen:1|Erguvan:1|Akçaağaç:1|Ardıç:1|Sekoya:0.8|Okaliptüs:0.8|Baobab:0.6|Karaağaç:0.6|Dut:0.6|İncir:0.6|Badem:0.6|Manolya:0.5|Kiraz:0.5|Kızılağaç:0.4|Porsuk:0.4|Fındık:0.4|Defne:0.4|Erik:0.3|Fıstık çamı:0.3|Elma:0.3|Sığla|Kocayemiş|Mazı|Ginkgo/Mabet ağacı|Mangrov|Kauçuk|Maun|Abanoz|Tik|Çitlembik|Menengiç|Keçiboynuzu/Harnup|Kızılcık|Alıç|Ahlat|Atkestanesi|Hurma|Sandal ağacı|Kavak söğüdü|Saçlı meşe|Kermes meşesi|Karaçam|Kızılçam|Sarıçam|Sakız ağacı|Limon|Portakal|Armut|Ayva|Nar|Şeftali|Kayısı|Trabzon hurması|Mimoza|Gladiçya|Paulownia|Kiraz ağacı|Ejder ağacı" }
+];
+
+/* ---------- Eşleştirme ---------- */
+const TRMAP = { "ç":"c","ğ":"g","ı":"i","i":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u" };
+function norm(s) {
+  return s.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => TRMAP[c]).normalize("NFD")
+    .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+}
+function stripSuffix(k) { return k.replace(/(golu|baraji|gol)$/, "") || k; }
+const FLOOR = 0.05; // ağırlığı olmayanların payı
+
+function parseQ(item) {
+  const entries = [];
+  for (const raw of item.a.split("|")) {
+    const t = raw.trim(); if (!t) continue;
+    const m = t.match(/^(.*?):([\d.]+)$/);
+    const names = (m ? m[1] : t).split("/").map(s => s.trim()).filter(Boolean);
+    entries.push({ name: names[0], keys: names.map(norm), w: m ? parseFloat(m[2]) : null });
+  }
+  const total = entries.reduce((s, e) => s + (e.w ?? FLOOR), 0);
+  const map = new Map(); const map2 = new Map();
+  for (const e of entries) {
+    e.p = (e.w ?? FLOOR) / total * 100;
+    for (const k of e.keys) {
+      if (!map.has(k)) map.set(k, e);
+      const k2 = stripSuffix(k); if (!map2.has(k2)) map2.set(k2, e);
+    }
+  }
+  return { ...item, entries, map, map2 };
+}
+const QUESTIONS = BANK.map(parseQ);
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function match(q, input) {
+  const k = norm(input); if (!k) return null;
+  if (q.map.has(k)) return q.map.get(k);
+  const k2 = stripSuffix(k);
+  if (q.map2.has(k2)) return q.map2.get(k2);
+  const max = k.length >= 9 ? 2 : k.length >= 5 ? 1 : 0;
+  if (!max) return null;
+  let best = null, bestD = max + 1, tie = false;
+  for (const [key, e] of q.map) {
+    const d = lev(k, key, max);
+    if (d < bestD) { best = e; bestD = d; tie = false; }
+    else if (d === bestD && best !== e) tie = true;
+  }
+  return bestD <= max && !tie ? best : null;
+}
+
+/* ---------- Gerçek oyuncu verisi (Supabase) ---------- */
+const CFG = window.ZB_CONFIG || {};
+const ONLINE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+const PRIOR = 100; // başlangıç tahminleri bu kadar oyuncunun cevabı yerine geçer
+function playerId() {
+  try {
+    let id = localStorage.getItem("zb-player");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("zb-player", id); }
+    return id;
+  } catch { return null; }
+}
+async function rpc(fn, body, ms = 3000) {
+  if (!ONLINE) return null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const headers = { "Content-Type": "application/json", apikey: CFG.supabaseKey };
+    if (CFG.supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + CFG.supabaseKey; // eski tip anon anahtar
+    const r = await fetch(CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn,
+      { method: "POST", headers, body: JSON.stringify(body), signal: ctl.signal });
+    if (!r.ok) return null;
+    const txt = await r.text();
+    return txt ? JSON.parse(txt) : true;
+  } catch { return null; } finally { clearTimeout(t); }
+}
+async function fetchCrowd(q, entry) {
+  const rows = await rpc("submit_answer", { p_player: playerId(), p_question: q.id, p_answer: entry ? norm(entry.name) : null });
+  if (!Array.isArray(rows)) return null;
+  const counts = new Map(); let total = 0;
+  for (const row of rows) { const n = Number(row.n) || 0; counts.set(row.k, n); total += n; }
+  return { counts, total };
+}
+/* Her cevabın payı (%): tahminler + gerçek sayımlar. Veri yoksa sadece tahmin. */
+function crowdShares(q, crowd) {
+  const T = crowd ? crowd.total : 0, map = new Map();
+  for (const e of q.entries) {
+    const n = crowd ? (crowd.counts.get(norm(e.name)) || 0) : 0;
+    map.set(e, { p: (PRIOR * e.p / 100 + n) / (PRIOR + T) * 100, n });
+  }
+  return { map, total: T };
+}
+
+/* ---------- Puan ---------- */
+function score(e, info, total) {
+  if (!e) return 0;
+  if (e.w == null && (!total || info.n / total < 0.01)) return 100; // neredeyse kimsenin demediği geçerli cevap
+  return Math.max(5, Math.min(99, Math.round(10 + 30 * Math.log10(100 / info.p))));
+}
+const fmt = n => n.toLocaleString("tr-TR");
+/* Türkçe ünlü uyumu: 5'te, 40'ta, 333'te ... */
+function suffixDe(n) {
+  const s = String(Math.round(n));
+  const last = s.slice(-1), last2 = s.slice(-2), last3 = s.slice(-3);
+  if (s.length >= 4 && last3 === "000") return "de"; // bin
+  if (s.length >= 3 && last2 === "00") return "de"; // yüz
+  const tens = { "10":"da","20":"de","30":"da","40":"ta","50":"de","60":"ta","70":"te","80":"de","90":"da" };
+  if (last === "0" && tens[last2]) return tens[last2];
+  return { "0":"da","1":"de","2":"de","3":"te","4":"te","5":"te","6":"da","7":"de","8":"de","9":"da" }[last];
+}
+function odds(pts, p, word) {
+  if (pts === 100) return word === "bir" ? "Zilyonda bir!" : "zilyonda 1";
+  const r = Math.max(1, Math.round(100 / p));
+  return `${fmt(r)}'${suffixDe(r)} ${word}`;
+}
+
+/* ---------- Günlük seçim ---------- */
+const EPOCH = Date.UTC(2026, 0, 1);
+function todayNum() {
+  const d = new Date();
+  return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1;
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pick(n, rand) {
+  const idx = QUESTIONS.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, n);
+}
+
+/* ---------- Kayıt ---------- */
+const STORE = "zilyonda-bir-v1";
+function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } }
+function save(d) { try { localStorage.setItem(STORE, JSON.stringify(d)); } catch {} }
+
+/* ---------- Oyun ---------- */
+const ROUNDS = 7, SECONDS = 20;
+const app = document.getElementById("app");
+let G = null, timer = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+function setSerial(t) { document.getElementById("serial").textContent = t; }
+
+function home() {
+  clearInterval(timer);
+  const n = todayNum(), data = load(), done = data.days?.[n];
+  setSerial(`Bilet No. ${String(n).padStart(4, "0")}`);
+  app.innerHTML = `
+    <div class="eyebrow">Günün bileti · #${n}</div>
+    <h2>Herkesin aklına geleni değil, kimsenin aklına gelmeyeni yaz.</h2>
+    <p class="lead" style="margin-top:10px">Yedi kategori, her biri için 20 saniye. Doğru cevap ne kadar az kişinin aklına geliyorsa o kadar çok puan alırsın.</p>
+    <hr class="perf">
+    <ul class="rules">
+      <li><b>1</b><span>Kategoriyi gör, aklına gelen <em>geçerli</em> bir cevabı yaz. Tanınmayan cevapta tekrar deneyebilirsin.</span></li>
+      <li><b>2</b><span>Her cevabın bir ihtimali var: “5'te bir” sıradan, “500'de bir” nadir.</span></li>
+      <li><b>3</b><span>Listede olup neredeyse kimsenin söylemediği cevaplar <strong>zilyonda bir</strong>: tam 100 puan.</span></li>
+    </ul>
+    <div class="odds-scale" aria-label="Puan ölçeği">
+      <div><strong>~20</strong><small>3'te bir</small></div>
+      <div><strong>~40</strong><small>10'da bir</small></div>
+      <div><strong>~70</strong><small>100'de bir</small></div>
+      <div><strong>100</strong><small>zilyonda bir</small></div>
+    </div>
+    <hr class="perf">
+    ${done ? `<p class="lead">Bugünün biletini <strong>${done.total}</strong> puanla kazıdın. Yarın yeni kategoriler geliyor.</p>` : ""}
+    <div class="btns" style="margin-top:${done ? 14 : 0}px">
+      ${done ? `<button id="see">Bugünkü sonucum</button>` : `<button id="daily">Günün turuna başla</button>`}
+      <button class="ghost" id="free">Serbest tur</button>
+    </div>`;
+  document.getElementById("daily")?.addEventListener("click", () => start("daily"));
+  document.getElementById("see")?.addEventListener("click", () => { G = done.game; results(true); });
+  document.getElementById("free").addEventListener("click", () => start("free"));
+  (document.getElementById("daily") || document.getElementById("free")).focus();
+}
+
+function start(mode) {
+  const n = todayNum();
+  const rand = mode === "daily" ? rng(n * 7919) : Math.random;
+  G = { mode, day: n, qs: pick(ROUNDS, rand), i: 0, picks: [], logged: new Set() };
+  setSerial(mode === "daily" ? `Günün turu · #${n}` : "Serbest tur");
+  question();
+}
+
+function dotsHTML() {
+  return `<div class="dots" aria-hidden="true">${Array.from({ length: ROUNDS }, (_, k) =>
+    `<i class="${k < G.i ? "done" : k === G.i ? "now" : ""}"></i>`).join("")}</div>`;
+}
+
+function question() {
+  const q = QUESTIONS[G.qs[G.i]];
+  app.innerHTML = `
+    <div class="qtop">${dotsHTML()}<span class="clock" id="clock">${SECONDS}</span></div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
+    <div style="margin-top:20px" class="eyebrow">Soru ${G.i + 1} / ${ROUNDS}</div>
+    <h2>${esc(q.q)}</h2>
+    <p class="hint">${esc(q.hint)}</p>
+    <form class="answer" id="f" autocomplete="off">
+      <input id="ans" type="text" placeholder="Cevabını yaz…" aria-label="Cevap" maxlength="60" autocapitalize="off" spellcheck="false">
+      <button type="submit">Gönder</button>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <button class="skip" id="skip" type="button">Pas geç</button>`;
+  const inp = document.getElementById("ans");
+  inp.focus();
+  document.getElementById("f").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const v = inp.value.trim(); if (!v) return;
+    const e = match(q, v);
+    if (e) { finish(e, v); return; }
+    const raw = v.toLocaleLowerCase("tr").replace(/\s+/g, " ").slice(0, 60);
+    if (!G.logged.has(q.id + raw)) { G.logged.add(q.id + raw); rpc("log_unknown", { p_question: q.id, p_text: raw }); }
+    const msg = document.getElementById("msg");
+    msg.textContent = `“${v}” bu kategoride tanınmadı. Başka bir şey dene.`;
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    inp.select();
+  });
+  document.getElementById("skip").addEventListener("click", () => finish(null, ""));
+
+  const t0 = performance.now(), fill = document.getElementById("fill"), clock = document.getElementById("clock"), bar = document.getElementById("bar");
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const left = Math.max(0, SECONDS - (performance.now() - t0) / 1000);
+    fill.style.transform = `scaleX(${left / SECONDS})`;
+    clock.textContent = Math.ceil(left);
+    const low = left <= 5; clock.classList.toggle("low", low); bar.classList.toggle("low", low);
+    if (left <= 0) finish(null, "", true);
+  }, 100);
+}
+
+async function finish(entry, typed, timeout) {
+  clearInterval(timer);
+  if (G.busy) return;
+  G.busy = true;
+  app.querySelectorAll("input, button").forEach(el => el.disabled = true);
+  const msg = document.getElementById("msg");
+  if (msg && ONLINE) { msg.style.color = "var(--muted)"; msg.textContent = "Kalabalığa soruluyor…"; }
+  const q = QUESTIONS[G.qs[G.i]];
+  const C = crowdShares(q, await fetchCrowd(q, entry));
+  const info = entry ? C.map.get(entry) : null;
+  const pts = score(entry, info, C.total);
+  G.picks.push({ qi: G.qs[G.i], name: entry ? entry.name : null, typed, pts,
+    odds: entry ? odds(pts, info.p, "1") : null, timeout: !!timeout });
+  G.busy = false;
+  reveal(q, entry, timeout, C, pts, info);
+}
+
+function reveal(q, e, timeout, C, pts, info) {
+  const P = x => C.map.get(x).p;
+  const top = [...q.entries].sort((a, b) => P(b) - P(a)).slice(0, 4);
+  if (e && !top.includes(e)) top.push(e);
+  const maxP = P(top[0]);
+  const rares = q.entries.filter(x => x.w == null && x !== e && C.map.get(x).n === 0)
+    .sort(() => Math.random() - .5).slice(0, 3);
+  const last = G.i === ROUNDS - 1;
+  let stamp = "";
+  if (e && pts === 100) stamp = `<div class="stamp gold">Zilyonda<br>bir</div>`;
+  else if (e && pts >= 70) stamp = `<div class="stamp">Nadir</div>`;
+  else if (e && pts < 25) stamp = `<div class="stamp">Kalabalık</div>`;
+  const crowdLabel = C.total ? `Kalabalık ne dedi · ${fmt(C.total)} oyuncu` : "Kalabalık ne dedi";
+
+  app.innerHTML = `
+    <div class="qtop">${dotsHTML()}<span class="eyebrow">${esc(q.q)}</span></div>
+    <hr class="perf">
+    <div class="reveal">
+      ${stamp}
+      <div class="eyebrow">${e ? "Senin cevabın" : timeout ? "Süre doldu" : "Pas geçtin"}</div>
+      <div class="yours">${e ? esc(e.name) : "—"}</div>
+      <div class="oddsline">
+        ${e ? `<span class="o">${odds(pts, info.p, "bir")}</span>` : `<span class="o" style="color:var(--muted)">Cevap yok</span>`}
+        <span class="pts">+${pts} puan</span>
+      </div>
+      <div class="common">
+        <div class="eyebrow">${crowdLabel}</div>
+        ${top.map(x => `<div class="row ${x === e ? "me" : ""}"><span class="nm">${esc(x.name)}</span><span class="tr"><div style="width:${Math.max(3, P(x) / maxP * 100)}%"></div></span><span class="pc">%${fmt(Math.round(P(x) * 10) / 10)}</span></div>`).join("")}
+      </div>
+      ${rares.length ? `<p class="rare">Zilyonda bir olabilecekler: ${rares.map(r => `<b>${esc(r.name)}</b>`).join(", ")}</p>` : ""}
+    </div>
+    <hr class="perf">
+    <div class="btns"><button id="next">${last ? "Sonucu gör" : "Sonraki soru"}</button></div>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", () => { G.i++; last ? results() : question(); });
+  setTimeout(() => nb.focus(), 250);
+}
+
+function rankFor(t) {
+  if (t >= 520) return ["Zilyonda bir", "Kimse senin gibi düşünmüyor."];
+  if (t >= 400) return ["Milyonda bir", "Kalabalıktan epey uzaktasın."];
+  if (t >= 280) return ["Nadir bulunur", "Ara ara herkesi şaşırtıyorsun."];
+  if (t >= 150) return ["Ara sıra sürpriz", "Çoğunlukla kalabalıkla aynı yoldasın."];
+  return ["Herkes gibi", "İlk akla geleni yazmak da bir sanat."];
+}
+function block(p) { return p === 0 ? "⬜" : p < 30 ? "🟦" : p < 60 ? "🟨" : p < 100 ? "🟧" : "⭐"; }
+
+function results(fromHome) {
+  clearInterval(timer);
+  const total = G.picks.reduce((s, p) => s + p.pts, 0);
+  G.total = total;
+  const data = load();
+  data.best = Math.max(data.best || 0, total);
+  if (G.mode === "daily" && !fromHome) {
+    data.days = data.days || {};
+    if (!data.days[G.day]) {
+      data.days[G.day] = { total, game: { mode: G.mode, day: G.day, qs: G.qs, picks: G.picks, i: ROUNDS } };
+      data.streak = data.lastDay === G.day - 1 ? (data.streak || 0) + 1 : 1;
+      data.lastDay = G.day;
+      data.played = (data.played || 0) + 1;
+    }
+  }
+  save(data);
+  const [rank, line] = rankFor(total);
+  const head = G.mode === "daily" ? `Zilyonda Bir #${G.day}` : "Zilyonda Bir · serbest tur";
+  const share = `${head}\n${total}/700 · ${rank}\n${G.picks.map(p => block(p.pts)).join("")}`;
+
+  app.innerHTML = `
+    <div class="eyebrow">${G.mode === "daily" ? `Günün turu · #${G.day}` : "Serbest tur"}</div>
+    <div class="total"><span class="n">${total}</span><span class="of">/ 700</span></div>
+    <div class="rank">${rank}</div>
+    <p class="lead">${line}</p>
+    <hr class="perf">
+    <table class="sum"><tbody>
+      ${G.picks.map(p => {
+        const q = QUESTIONS[p.qi], e = p.name ? q.entries.find(x => x.name === p.name) : null;
+        return `<tr><td class="c">${esc(q.q)}</td><td class="a">${e ? esc(e.name) + `<br><span style="color:var(--muted);font-weight:400;font-size:13px">${esc(p.odds || "")}</span>` : `<span style="color:var(--muted)">${p.timeout ? "süre doldu" : "pas"}</span>`}</td><td class="p">${p.pts}</td></tr>`;
+      }).join("")}
+    </tbody></table>
+    <hr class="perf">
+    <div class="stats">
+      <div><strong>${data.played || 0}</strong><small>Günlük tur</small></div>
+      <div><strong>${data.streak || 0}</strong><small>Seri</small></div>
+      <div><strong>${data.best || 0}</strong><small>En iyi puan</small></div>
+    </div>
+    <div style="margin-top:16px" class="share" id="share">${esc(share)}</div>
+    <div class="btns" style="margin-top:12px">
+      <button id="copy">Sonucu kopyala</button>
+      <button class="ghost" id="again">Serbest tur</button>
+      <button class="ghost" id="home">Ana sayfa</button>
+    </div>`;
+  document.getElementById("copy").addEventListener("click", ev => {
+    const b = ev.currentTarget;
+    const done = () => { b.textContent = "Kopyalandı"; setTimeout(() => b.textContent = "Sonucu kopyala", 1800); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById("share")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Metin seçildi, kopyala"; };
+    try { navigator.clipboard.writeText(share).then(done, fallback); } catch { fallback(); }
+  });
+  document.getElementById("again").addEventListener("click", () => start("free"));
+  document.getElementById("home").addEventListener("click", home);
+}
+
+if (ONLINE) document.getElementById("foot").textContent = "Yüzdeler gerçek oyuncu cevapları ve başlangıç tahminleriyle hesaplanır.";
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+home();
+</script>
+</body>
+</html>
