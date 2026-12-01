@@ -41,6 +41,14 @@ It's a static website (no build step, no server) that phones can install like an
 - **iPhone (Safari):** Share → Add to Home Screen
 - **Android (Chrome):** ⋮ menu → Install app / Add to Home screen
 
+## Wikidata checking
+
+For open-ended categories (`sarkici`, `futbolcu`, `yazar`, `film`, `dizi`, `bilim`, `sehir`), an answer that isn't in the list is looked up on [Wikidata](https://www.wikidata.org) from the player's browser. It's accepted only if a closely matching item fits the category's rule (for example: a person whose occupation is musician and whose citizenship is Turkey, or a band from Turkey). The rules are the `WIKI` object in `index.html`.
+
+- Accepted answers start as rare (worth 100) until real players make them common.
+- They're also logged to `unknown_answers` as `wikidata: <name>`, so query 3 shows good candidates to add to the list.
+- If Wikidata can't be reached, the answer is simply rejected, as before.
+
 ## How real data is used
 
 - Each player gets a random anonymous id stored in their browser. No names, no accounts.
