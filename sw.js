@@ -1,5 +1,5 @@
 // Çevrimdışı açılış için basit önbellek. Sayfayı güncellediğinde VERSION'ı artır.
-const VERSION = "zb-v3";
+const VERSION = "zb-v4";
 const SHELL = [
   "./", "index.html", "config.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
@@ -26,9 +26,13 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     try {
-      const res = await fetch(e.request, { cache: "no-cache" });
-      if (res.ok) cache.put(e.request, res.clone());
-      return res;
+      let res = await fetch(e.request, { cache: "no-cache" });
+      // Hata geldiyse (ör. GitHub yeniden yayınlarken kısa süren 404) tarayıcının
+      // HTTP önbelleğini tamamen atlayarak bir kez daha dene.
+      if (!res.ok) res = await fetch(e.request, { cache: "reload" });
+      if (res.ok) { cache.put(e.request, res.clone()); return res; }
+      // Hâlâ hata: elimizde sağlam bir kopya varsa onu göster.
+      return (await cache.match(e.request, { ignoreSearch: true })) || res;
     } catch {
       return (await cache.match(e.request, { ignoreSearch: true })) || Response.error();
     }
