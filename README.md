@@ -61,7 +61,7 @@ select * from unknown_answers order by times desc limit 50;
 
 ## Updating the game
 
-Edit `index.html`, then bump `VERSION` in `sw.js` (e.g. `zb-v2`) so installed copies pick up the change, commit and push.
+Edit `index.html`, commit and push. Visitors get the new version on their next visit (the service worker checks the server first and only uses its cached copy offline). Bump `VERSION` in `sw.js` when you add or rename files.
 
 ## Known limits
 
