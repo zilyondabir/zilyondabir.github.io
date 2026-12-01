@@ -67,3 +67,4 @@ Edit `index.html`, commit and push. Visitors get the new version on their next v
 
 - Someone determined could inflate counts by clearing their browser data or scripting requests. Fine for a game among friends; if it gets popular, add Supabase anonymous sign-in or rate limiting.
 - Question ids (`id: "meyve"` etc.) are what the database counts by. Don't rename them, or that question's counts start from zero.
+- Daily categories: up to day #334 they came from the first 24 categories; from #335 they come from all categories and never repeat the previous day's. To add a category, append it to the end of `BANK` (never insert in the middle or reorder, or past days' categories change).
