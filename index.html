@@ -86,7 +86,8 @@ p { margin: 0 }
 .rules li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start }
 .rules b { font: 700 13px var(--f-mono); color: var(--stamp); border: 1.5px solid currentColor; border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center }
 
-.odds-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px }
+.odds-scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px }
+.odds-scale .gold strong { color: var(--gold) }
 .odds-scale div { background: var(--soft); border-radius: 4px; padding: 8px; text-align: center }
 .odds-scale strong { display: block; font: 700 15px var(--f-mono) }
 .odds-scale small { color: var(--muted); font-size: 12px }
@@ -173,7 +174,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px }
 @media (max-width: 420px) {
   .ticket { padding: 24px 18px 20px }
   .perf { margin-inline: -18px }
-  .odds-scale { grid-template-columns: repeat(2, 1fr) }
+  .odds-scale small { font-size: 11px }
   .row { grid-template-columns: minmax(0, 7em) 1fr 3.2em }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -189,19 +190,19 @@ footer { text-align: center; color: var(--muted); font-size: 12px }
     <span class="serial" id="serial">Bilet No. —</span>
   </header>
   <main id="app" class="ticket" aria-live="polite"></main>
-  <footer id="foot">Yüzdeler tahmini bir kalabalığın cevaplarına göre hesaplanır.</footer>
+  <footer id="foot">Yüzdeler tahmini bir kalabalığa göre hesaplanır. Zilyonda bir cevaplar elle seçilir.</footer>
 </div>
 
 <script>
 /* ---------- Soru bankası ----------
    Biçim: "Görünen ad/takma ad:ağırlık|..."  Ağırlık ≈ o cevabı veren kişi yüzdesi.
-   Ağırlığı olmayan geçerli cevaplar "zilyonda bir" sayılır. */
+   Ağırlığı olmayan geçerli cevaplar "nadir" sayılır; kademeler için aşağıdaki CURATED'e bak. */
 const BANK = [
 { id: "il", q: "Türkiye'de bir il", hint: "81 ilden herhangi biri", a:
 "İstanbul:22|Ankara:14|İzmir:10|Antalya:6|Bursa:4|Trabzon:3.5|Konya:3|Adana:3|Eskişehir:2.5|Gaziantep/Antep:2.5|Samsun:2|Mersin/İçel:2|Kayseri:1.5|Diyarbakır:1.5|Erzurum:1.5|Rize:1.2|Muğla:1.2|Sivas:1|Van:1|Mardin:1|Şanlıurfa/Urfa:1|Kocaeli/İzmit:1|Denizli:1|Malatya:1|Hatay/Antakya:1|Sakarya/Adapazarı:0.8|Edirne:0.8|Çanakkale:0.8|Manisa:0.6|Aydın:0.6|Tekirdağ:0.6|Zonguldak:0.5|Kahramanmaraş/Maraş:0.5|Balıkesir:0.5|Elazığ:0.5|Ordu:0.5|Giresun:0.5|Afyonkarahisar/Afyon:0.5|Kastamonu:0.4|Sinop:0.4|Nevşehir:0.4|Bolu:0.4|Adıyaman|Ağrı|Amasya|Artvin|Bilecik|Bingöl|Bitlis|Burdur|Çankırı|Çorum|Erzincan|Gümüşhane|Hakkari|Isparta|Kars|Kırklareli|Kırşehir|Kütahya|Niğde|Siirt|Tokat|Tunceli/Dersim|Uşak|Yozgat|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|Yalova|Karabük|Kilis|Osmaniye|Düzce|Muş" },
 
 { id: "meyve", q: "Bir meyve", hint: "Ağaçtan, daldan, tropiklerden", a:
-"Elma:25|Muz:12|Çilek:9|Portakal:7|Karpuz:6|Armut:5|Kiraz:5|Üzüm:4|Şeftali:3|Mandalina:3|Kavun:2.5|Ananas:2|Kayısı:2|İncir:2|Erik:2|Nar:2|Vişne:1.5|Kivi:1.2|Ayva:1|Mango:1|Limon:1|Greyfurt:0.6|Dut:0.6|Avokado:0.5|Hindistan cevizi:0.4|Böğürtlen:0.4|Ahududu/Frambuaz:0.4|Yaban mersini/Blueberry:0.4|Hurma:0.4|Trabzon hurması/Cennet elması:0.3|Nektarin:0.3|Papaya|Liçi|Ejder meyvesi/Pitaya|Muşmula|Kızılcık|Alıç|Kumkuat|Guava|Çarkıfelek/Passion fruit|Yenidünya|Frenk üzümü|Bektaşi üzümü|Mürdüm eriği|Karambola/Yıldız meyvesi|Pomelo|Durian|Rambutan|Mangostan|Hünnap|İğde|Kuşburnu|Misket limonu/Lime|Bergamot|Dağ çileği|Ahlat|Can eriği|Kestane" },
+"Elma:25|Muz:12|Çilek:9|Portakal:7|Karpuz:6|Armut:5|Kiraz:5|Üzüm:4|Şeftali:3|Mandalina:3|Kavun:2.5|Ananas:2|Kayısı:2|İncir:2|Erik:2|Nar:2|Vişne:1.5|Kivi:1.2|Ayva:1|Mango:1|Limon:1|Greyfurt:0.6|Dut:0.6|Avokado:0.5|Hindistan cevizi:0.4|Böğürtlen:0.4|Ahududu/Frambuaz:0.4|Yaban mersini/Blueberry:0.4|Hurma:0.4|Trabzon hurması/Cennet elması:0.3|Nektarin:0.3|Domates:0.6|Papaya|Liçi|Ejder meyvesi/Pitaya|Muşmula|Kızılcık|Alıç|Kumkuat|Guava|Çarkıfelek/Passion fruit|Yenidünya|Frenk üzümü|Bektaşi üzümü|Mürdüm eriği|Karambola/Yıldız meyvesi|Pomelo|Durian|Rambutan|Mangostan|Hünnap|İğde|Kuşburnu|Misket limonu/Lime|Bergamot|Dağ çileği|Ahlat|Can eriği|Kestane" },
 
 { id: "hayvan", q: "Bir hayvan", hint: "Karada, denizde ya da havada", a:
 "Kedi:18|Köpek:16|Aslan:9|Fil:6|Kaplan:4|Zürafa:4|At:3|Tavşan:3|Maymun:3|Ayı:3|Kurt:2.5|İnek:2|Tilki:2|Yılan:2|Penguen:1.5|Zebra:1.5|Panda:1.5|Kartal:1|Koyun:1|Keçi:1|Tavuk:1|Fare:1|Balina:1|Yunus:1|Köpekbalığı:1|Timsah:0.8|Kaplumbağa:0.8|Sincap:0.8|Baykuş:0.6|Deve:0.6|Kanguru:0.6|Gergedan:0.5|Su aygırı/Hipopotam:0.5|Geyik:0.5|Eşek:0.5|Leopar:0.4|Çita:0.4|Domuz:0.4|Ördek:0.4|Kirpi:0.4|Kelebek:0.3|Arı:0.3|Karınca:0.3|Örümcek:0.3|Kurbağa:0.3|Ahtapot:0.3|Papağan:0.3|Koala:0.3|Jaguar|Puma|Vaşak|Porsuk|Gelincik|Sansar|Kunduz|Su samuru|Mors|Fok|Deniz aslanı|Ornitorenk|Karıncayiyen|Tembel hayvan|Armadillo|Okapi|Tapir|Lama|Alpaka|Yak|Bizon|Manda|Antilop|Ceylan|Gnu|Sırtlan|Çakal|Bukalemun|İguana|Kertenkele|Semender|Denizanası|Denizyıldızı|Istakoz|Yengeç|Karides|Salyangoz|Solucan|Akrep|Çekirge|Uğur böceği|Ateş böceği|Yarasa|Köstebek|Hamster|Kobay|Leylek|Flamingo|Pelikan|Tavus kuşu|Devekuşu|Şahin|Akbaba|Güvercin|Serçe|Karga|Martı|Kaz|Hindi|Kuğu|Turna|Aksolotl|Lemur|Goril|Şempanze|Orangutan|Kaplan köpekbalığı|Bit:0.3|Pire:0.3|Sinek:0.3|Sivrisinek:0.2|Hamamböceği:0.2|Kene|Solucan:0.2|Midye|İstiridye|Kalamar|Mürekkep balığı|Deniz kestanesi|Deniz atı/Denizatı|Vatoz|Orka/Katil balina|Balık:0.5|Kuş:0.5|Böcek:0.2|Sazan|Alabalık|Hamsi|Levrek|Çipura|Palamut|Lüfer|Somon|Ton balığı|Kılıç balığı|Piranha/Pirana|Sardalya|Mezgit|Uskumru|Turna balığı|Yayın balığı|Yılan balığı|Pisi balığı|Kalkan|Mersin balığı|Kırlangıç balığı|Anaconda/Anakonda|Piton|Kobra|Engerek|Çıngıraklı yılan|Komodo ejderi|Salamandra" },
@@ -349,6 +350,115 @@ const BANK = [
 "Top:15|Bebek:12|Lego:10|Oyuncak araba/Araba:8|Uçurtma:5|Yapboz/Puzzle:5|Oyuncak ayı/Ayıcık/Peluş:5|Bisiklet:3|Misket/Bilye:3|Barbie:3|Topaç:2|Robot:2|Oyun hamuru:2|Rubik küpü/Zeka küpü:2|Yoyo:2|Tren:1.5|Balon:1.5|Kaydırak:1|Salıncak:1|Kaykay:1|Paten:1|Oyuncak uçak/Uçak:1|Hulahop:1|Atlama ipi/İp:1|Scooter:0.8|Çember:0.6|Su tabancası:0.6|Uzaktan kumandalı araba:0.6|Beyblade:0.6|Slime:0.6|Domino:0.6|Fidget spinner/Spinner:0.5|Bebek arabası:0.4|Kum kovası:0.4|Oyuncak tabanca:0.4|Drone:0.4|Tamagotchi:0.4|Kukla:0.4|Furby:0.3|Matruşka:0.3|Sallanan at:0.3|Trambolin:0.3|Kaleydoskop:0.3|Playmobil|Hot Wheels|Tazo|Çıngırak|Dama|Tavla|Okey|Kızak|Su balonu|Sabun köpüğü|Oyuncak asker|Mutfak seti|Doktor seti|Dinozor|Dart|Langırt|Şişme havuz|Çelik çomak|Uçan daire/Frizbi" }
 ];
 
+/* ---------- Elle seçilen kademeler (Krillion usulü) ----------
+   Anahtar: sorunun id'si. Adlar listedeki herhangi bir yazımla verilebilir.
+   zil   : "zilyonda bir" cevabı ve kısa sebebi (100 puan). Genelde bir tane, en fazla üç; hiç olmayabilir.
+   cok   : "çok bilmiş" cevaplar: herkesin nadir sandığı ama çok yazılan klasik seçimler (15 puan).
+   uzman : "uzman işi" derin cevaplar (85 puan). Gerçek oyuncuların %1'i bunu yazmaya başlarsa düşer.
+   Geri kalanlar kalabalık payına göre: %4 ve üstü Kalabalık (10), %1–4 Bilen bilir (30), daha azı Nadir (60). */
+const CURATED = {
+  il: { zil: { "Yalova": "Yüzölçümü en küçük il." }, cok: "Bayburt",
+    uzman: "Ardahan|Iğdır|Kilis|Bilecik|Gümüşhane" },
+  meyve: { zil: { "Muşmula": "İyice yumuşayıp kahverengileşmeden yenmez; “muşmula suratlı” deyimi buradan." },
+    cok: "Ejder meyvesi|Durian|Domates", uzman: "Hünnap|İğde|Alıç|Ahlat|Mangostan|Rambutan|Bektaşi üzümü|Karambola" },
+  hayvan: { zil: { "Tembel hayvan": "Sorunun cevabı, adının içinde saklı." }, cok: "Aksolotl|Ornitorenk",
+    uzman: "Okapi|Tapir|Gnu|Semender|Porsuk|Gelincik|Sansar|Vaşak|Karıncayiyen|Lemur" },
+  renk: { zil: { "Vişneçürüğü": "Çürümeye yüz tutmuş vişnenin koyu kırmızı-mor tonu; Türkçenin en lezzetli renk adı." },
+    cok: "Fuşya|Magenta", uzman: "Ultramarin|Antrasit|Ekru|Çivit mavisi|Kobalt mavisi|Petrol mavisi|Safran sarısı" },
+  ulke: { zil: { "Güney Sudan": "Dünyanın en yeni ülkesi: 2011'de bağımsız oldu." }, cok: "Vatikan|Tuvalu|Nauru",
+    uzman: "Kiribati|Palau|Vanuatu|Komorlar|Esvatini|Lesotho|Cibuti|Eritre|Surinam|Butan|Brunei|Moritanya|Sao Tome ve Principe|Marshall Adaları|Mikronezya|Gine-Bissau|Ekvator Ginesi" },
+  yemek: { zil: { "Analı kızlı": "Büyüklü küçüklü köfteler aynı tencerede pişer; adı buradan gelir." },
+    uzman: "Hingel|Keledoş|Oruk|Cantık|Tirit|Yuvarlama|Perde pilavı|Elbasan tava|Kaburga dolması" },
+  gokcismi: { zil: { "Ganymede": "Güneş Sistemi'nin en büyük uydusu; Merkür'den bile büyük." }, cok: "Plüton",
+    uzman: "Haumea|Makemake|Sedna|Quaoar|Orcus|Hygiea|Iapetus|Miranda|Arrokoth|Hyperion|Umbriel" },
+  sebze: { zil: { "Madımak": "Sivas ve Tokat yöresinde dağdan toplanan yabani ot; bulgurla pişirilir." },
+    uzman: "Kenger|Cibes|Labada|Ebegümeci|Kolrabi|Hindiba|Acur|Kuzukulağı" },
+  enstruman: { zil: { "Kopuz": "Dede Korkut'un çaldığı, bağlamanın atası sayılan telli çalgı." }, cok: "Didgeridoo",
+    uzman: "Çeng|Rebap|Kabak kemane|Cura|Kudüm|Cümbüş|Çelesta|Hang" },
+  spor: { zil: { "Cirit": "Atlı bir Türk sporu; Erzurum'da hâlâ oynanıyor." }, cok: "Curling",
+    uzman: "Oryantiring|Biatlon|Modern pentatlon|Lakros|Netbol|Bocce" },
+  cicek: { zil: { "Hüsnüyusuf": "Adı “Yusuf'un güzelliği” demek." },
+    uzman: "Lüpen|Kantaron|Sığırkuyruğu|Kokulu sabuncu|Çuha çiçeği|Hatmi|Lobelya|Zinya|Gazanya|Anemon" },
+  meslek: { zil: { "Nalbant": "Atlara nal çakan usta; artık nadiren rastlanan bir meslek." },
+    uzman: "Kalaycı|Semerci|Bakırcı|Odyolog|Dokumacı" },
+  organ: { zil: { "Timüs": "Çocuklukta bağışıklık hücrelerini eğitir, yetişkinlikte yavaş yavaş küçülür." }, cok: "Deri",
+    uzman: "Epifiz|Hipotalamus|Paratiroit|Onikiparmak bağırsağı|Omurilik soğanı|Plasenta|Yutak" },
+  baskent: { zil: { "Reykjavik": "Dünyanın en kuzeydeki başkenti." }, cok: "Kanberra|Ottawa",
+    uzman: "Naypyidaw|Thimphu|Nuku'alofa|Ouagadougou|Paramaribo|Belmopan|Vientiane|Antananarivo|Nuakşot|Porto Novo|Yamoussoukro|Gaborone" },
+  element: { zil: { "İterbiyum": "Adını İsveç'teki Ytterby köyünden alır; o tek köy dört elemente ad vermiştir." }, cok: "Oganesson",
+    uzman: "Prometyum|Protaktinyum|Disprosyum|Holmiyum|Tulyum|Lutesyum|Hafniyum|Renyum|Teknesyum|Astatin|Seaborgiyum|Meitneryum|Darmstadtiyum|Röntgenyum|Livermoryum|Tennesin" },
+  icecek: { zil: { "Gilaburu": "Kayseri'nin ekşi, kırmızı meyve içeceği; ilk yudumda yüzünü buruşturur." },
+    uzman: "Kımız|Hardaliye|Meyan şerbeti|Demirhindi şerbeti|Mırra|Menengiç kahvesi" },
+  mutfak: { zil: { "Masat": "Bıçak bilemeye yarayan çelik çubuk; kasapların vazgeçilmezi." },
+    uzman: "Bakraç|Sefer tası|Semaver|Sahan|Sac" },
+  kus: { zil: { "Kelaynak": "Türkiye'de neredeyse yalnızca Birecik'te yaşayan, nesli tehlikedeki kuş." }, cok: "Kivi",
+    uzman: "İskete|Florya|Kızılgerdan|Sakarmeke|Ebabil|Arıkuşu|Yalıçapkını|Kerkenez|Kuyrukkakan|Ötleğen|Boğmaklı|Toy kuşu|Angut" },
+  tatli: { zil: { "Dilber dudağı": "Osmanlı mutfağından kalma, adını şeklinden alan şerbetli tatlı." },
+    uzman: "Zerde|Kalburabastı|Vezir parmağı|Hanım göbeği|Kar helvası|Bülbül yuvası|Halka tatlısı" },
+  ders: { zil: { "Zeka oyunları": "Ortaokullarda seçmeli olarak okutulur; ders dediğin de oyun olur." },
+    uzman: "Osmanlıca|Demokrasi ve insan hakları|Medya okuryazarlığı|Halk kültürü|Milli güvenlik|Drama" },
+  dil: { zil: { "Gagavuzca": "Moldova'daki Hristiyan Gagavuzların konuştuğu Türk dili." }, cok: "Esperanto|Klingonca",
+    uzman: "Yakutça|Çuvaşça|Aramice|Hititçe|Sümerce|Kopt dili|Yidiş|Ladino|Başkurtça|Abazaca|Süryanice|Baskça" },
+  gol: { zil: { "Meke Gölü": "Konya Karapınar'daki krater gölü; “dünyanın nazar boncuğu” diye anılır." },
+    uzman: "Tödürge Gölü|Gala Gölü|Akyatan Gölü|Bolluk Gölü|Kaz Gölü|Seyfe Gölü|Suğla Gölü|Karamık Gölü|Işıklı Gölü|Hafik Gölü|Sülüklü Göl" },
+  sarkici: { zil: { "Moğollar": "1967'de kurulan, Anadolu rock'ın öncü gruplarından." },
+    uzman: "Baba Zula|Altın Gün|Gaye Su Akyol|Safiye Ayla|Hamiyet Yüceses|Müzeyyen Senar|Mercan Dede|Ezginin Günlüğü|Büyük Ev Ablukada|Nükhet Duru" },
+  agac: { zil: { "Sığla": "Dünyada neredeyse yalnızca Muğla kıyılarında yetişir; reçinesi çok değerli." }, cok: "Baobab",
+    uzman: "Kocayemiş|Mazı|Çitlembik|Menengiç|Kermes meşesi|Paulownia|Gladiçya|Sakız ağacı|Abanoz|Maun" },
+  peynir: { zil: { "Divle tulumu": "Karaman'da bir obruğun (yer altı mağarası) serinliğinde aylarca olgunlaşır." },
+    uzman: "Golot|Minzi|Malakan|Kopanisti|Kelle peyniri|Mengen peyniri|Testi peyniri|Sepet peyniri" },
+  semt: { zil: { "Kuzguncuk": "Camisi, kilisesi ve sinagoğu yan yana duran Boğaz mahallesi." },
+    uzman: "Dolapdere|Ayvansaray|Yedikule|Hasköy|Sütlüce|Halıcıoğlu|Rumelifeneri|Bomonti|Unkapanı|Paşabahçe" },
+  film: { zil: { "Susuz Yaz": "1964'te Berlin'de Altın Ayı'yı kazanan film." },
+    uzman: "Gölgesizler|Anayurt Oteli|Hudutların Kanunu|Muhsin Bey|Diyet|Endişe|Gemide|Kasaba|Sürü|Kurak Günler" },
+  futbolcu: { zil: { "Zeki Rıza Sporel": "Millî takımın 1923'teki ilk resmî maçında ilk golü atan futbolcu." },
+    uzman: "Can Bartu|Turgay Şeren|Cemil Turan|Metin Kurt|Ogün Temizkanoğlu|Abdullah Ercan|Ergün Penbe|Ünal Karaman" },
+  kiyafet: { zil: { "Galoş": "Yağmurda ayakkabının üstüne geçirilen lastik kılıf; eski kışların vazgeçilmezi." },
+    uzman: "Jile|Tozluk|Kolluk|Pelerin|Panço|Espadril|Mokasen|Kombinezon|Broş|Kol düğmesi" },
+  otomobil: { zil: { "Devrim": "1961'de Eskişehir'de 129 günde yapılan ilk yerli otomobil." },
+    uzman: "Koenigsegg|Pagani|Wartburg|Moskvitch|Polestar|Lucid|Rivian|Trabant|Karsan|Otokar" },
+  mobilya: { zil: { "Yüklük": "Yatakların gündüz saklandığı, eski Türk evlerinin duvar dolabı." },
+    uzman: "Gümüşlük|Etajer|Dresuar|Paravan|Sedir|Gazetelik|Şemsiyelik|Sandık" },
+  hastalik: { zil: { "Şark çıbanı": "Kum sineğiyle bulaşan deri hastalığı; “Halep çıbanı” da denir." },
+    uzman: "Sarkoidoz|Hemofili|Tifüs|Şarbon|Dang humması|Sarı humma|Brusella|Lupus" },
+  muzik: { zil: { "Rebetiko": "Kökleri İzmir ve İstanbul'dan göçenlere uzanan Yunan kent müziği." },
+    uzman: "Fado|Bebop|Afrobeat|Barok müzik|Mehter|Tasavvuf müziği|Bossa nova|Psikedelik rock|Progresif rock|Drum and bass" },
+  dans: { zil: { "Kılıç kalkan": "Bursa'nın fethini canlandırdığı anlatılan, zilsiz oynanan erkek oyunu." }, cok: "Haka",
+    uzman: "Hoşbilezik|Govend|Delilo|Şemame|Lorke|Atabarı|Hançer barı|Lezginka|Menuet|Sirtaki" },
+  sehir: { zil: { "Ohri": "Kuzey Makedonya'da, yılın her günü için bir kilisesi olduğu söylenen göl kenti." },
+    uzman: "Buhara|Semerkant|Tebriz|İsfahan|Mostar|Prizren|Strazburg|İnnsbruck|Lahor|Kalküta" },
+  bilim: { zil: { "El-Cezeri": "Ünlü fil saatini tasarlayan 12. yüzyıl mucidi; robotiğin öncüsü sayılır." }, cok: "Nikola Tesla",
+    uzman: "Takiyüddin|Biruni|İbn-i Heysem|Emmy Noether|Ramanujan|Lise Meitner|Chandrasekhar|Hipatya|Avogadro|Fourier" },
+  yazar: { zil: { "Kaşgarlı Mahmut": "İlk Türkçe sözlük sayılan Divânu Lugâti't-Türk'ün yazarı." },
+    uzman: "Bilge Karasu|Tezer Özlü|Leyla Erbil|Füruzan|Vüs'at O. Bener|Ferit Edgü|Demir Özlü|Didem Madak|Lale Müldür|Melih Cevdet Anday|Oktay Rifat|Yusuf Has Hacib" },
+  padisah: { zil: { "V. Murat": "Yalnızca 93 gün tahtta kaldı (1876)." },
+    uzman: "II. Süleyman|II. Ahmet|II. Mustafa|I. Mahmut|III. Osman|III. Mustafa|I. Abdülhamit|IV. Mustafa" },
+  baharat: { zil: { "Çemen": "Pastırmanın dışındaki kırmızı kaplama; adını bu baharattan alır." },
+    uzman: "Zahter|Tonka|Meyan kökü|Yıldız anason|Hardal tohumu|Mahlep" },
+  kuruyemis: { zil: { "Kavurga": "Kavrulmuş buğday; Anadolu'nun en eski çerezlerinden." },
+    uzman: "Siirt fıstığı|Kızılcık kurusu|Kuru vişne|Ananas kurusu" },
+  tarihiyer: { zil: { "Arslantepe": "Malatya'daki bu höyük 2021'de UNESCO Dünya Mirası listesine girdi." },
+    uzman: "Karahantepe|Aizanoi|Letoon|Kültepe|Yazılıkaya|Midas Şehri|Dara Antik Kenti|Mor Gabriel Manastırı|Termessos|Laodikeia|Sardes|Teos" },
+  kahvalti: { zil: { "Acuka": "Biber salçası ve cevizle yapılan kahvaltılık ezme." },
+    uzman: "Kavut|Kete|Boyoz|Kumru" },
+  okul: { zil: { "Delgeç": "Kâğıda delik açan alet; çoğu kişi zımba der ama zımba başka." },
+    uzman: "Abaküs|Raptiye|Kaplık|Çıtçıt dosya|Fon kartonu|Elişi kağıdı|Kum saati|Kitap ayracı" },
+  dizi: { zil: { "Gibi": "Exxen'de yayımlanan, adı kadar sade absürt komedi." },
+    uzman: "Şehnaz Tango|Kertenkele|Yedi Numara|Tatlı Kaçıklar|Bizim Evin Halleri|Kurşun Yarası|Gülbeyaz|Ayrılık|Hayat Şarkısı|Muhteşem İkili" },
+  para: { zil: { "Kaime": "Osmanlı'nın ilk kâğıt parası (1840)." }, cok: "Bitcoin|Ethereum",
+    uzman: "Afgani|Kyat|Somoni|Ringgit|Florin|Escudo|Mecidiye|Gulden|Taka|Kip|Dram|Liret" },
+  corba: { zil: { "Arabaşı": "Yanında soğuyup katılaşmış hamurla yenen, Orta Anadolu'nun tavuklu kış çorbası." },
+    uzman: "Yüksük çorbası|Mahluta|Ekşi aşı|Dövme çorbası|Tutmaç|Umaç|Ovmaç|Toyga" },
+  bocek: { zil: { "Gümüşçün": "Banyolarda görülen gümüş renkli böcek; soyu dinozorlardan bile eski." },
+    uzman: "Kulağakaçan|Tespih böceği|Gelinböceği|Tatarcık|Kabuklu bit|Patates böceği|Geyik böceği|Gergedan böceği" },
+  cizgi: { zil: { "Barbapapa": "Her şekle girebilen pembe karakter; adı Fransızca “pamuk şeker” demek." },
+    uzman: "Kukuli|Scrat|Mater|Baloo|Shaun|Bob Usta" },
+  alet: { zil: { "Pafta": "Cıvataya ve boruya diş açan alet." },
+    uzman: "Kılavuz|Kumpas|Mastar|Freze|Dekupaj|Avometre|Pistole|Hızar|Yan keski" },
+  oyuncak: { zil: { "Tazo": "Cips paketlerinden çıkan, 90'ların okul bahçesi parası." },
+    uzman: "Playmobil|Çelik çomak|Langırt|Kaleydoskop|Furby" }
+};
+
 /* ---------- Eşleştirme ---------- */
 const TRMAP = { "ç":"c","ğ":"g","ı":"i","i":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u" };
 function norm(s) {
@@ -357,6 +467,7 @@ function norm(s) {
 }
 function stripSuffix(k) { return k.replace(/(golu|baraji|gol)$/, "") || k; }
 const FLOOR = 0.05; // ağırlığı olmayanların payı
+const COK_W = 1;    // ağırlığı olmayan "çok bilmiş" cevaplar aslında ~%1 yazılır
 
 function parseQ(item) {
   const entries = [];
@@ -366,6 +477,14 @@ function parseQ(item) {
     const names = (m ? m[1] : t).split("/").map(s => s.trim()).filter(Boolean);
     entries.push({ name: names[0], keys: names.map(norm), w: m ? parseFloat(m[2]) : null });
   }
+  // Elle seçilen kademeler
+  const byKey = new Map();
+  for (const e of entries) for (const k of e.keys) if (!byKey.has(k)) byKey.set(k, e);
+  const cur = CURATED[item.id] || {};
+  const find = n => { const e = byKey.get(norm(n)); if (!e) console.warn("Zilyonda Bir: listede yok:", item.id, "→", n); return e; };
+  for (const [n, why] of Object.entries(cur.zil || {})) { const e = find(n); if (e) { e.tier = "zil"; e.why = why; } }
+  for (const n of (cur.cok || "").split("|").filter(Boolean)) { const e = find(n); if (e && !e.tier) { e.tier = "cok"; e.w ??= COK_W; } }
+  for (const n of (cur.uzman || "").split("|").filter(Boolean)) { const e = find(n); if (e && !e.tier) e.tier = "uzman"; }
   const total = entries.reduce((s, e) => s + (e.w ?? FLOOR), 0);
   const map = new Map(); const map2 = new Map();
   for (const e of entries) {
@@ -522,11 +641,26 @@ function crowdShares(q, crowd) {
 }
 
 /* ---------- Puan ---------- */
-function score(e, info, total) {
-  if (!e) return 0;
-  if (e.w == null && (!total || info.n / total < 0.01)) return 100; // neredeyse kimsenin demediği geçerli cevap
-  return Math.max(5, Math.min(99, Math.round(10 + 30 * Math.log10(100 / info.p))));
+/* Krillion'daki altı kademe: Plankton 10 · Too Clever 15 · Schooler 30 · Rare 60 · Deep Cut 85 · One in a Krillion 100 */
+const TIERS = [
+  { id: "zil",       pts: 100, name: "Zilyonda bir", emoji: "⭐" },
+  { id: "uzman",     pts: 85,  name: "Uzman işi",    emoji: "🟧" },
+  { id: "nadir",     pts: 60,  name: "Nadir",        emoji: "🟨" },
+  { id: "bilen",     pts: 30,  name: "Bilen bilir",  emoji: "🟩" },
+  { id: "cok",       pts: 15,  name: "Çok bilmiş",   emoji: "🤓" },
+  { id: "kalabalik", pts: 10,  name: "Kalabalık",    emoji: "🟦" }
+];
+const TIER = Object.fromEntries(TIERS.map(t => [t.id, t]));
+/* Zilyonda bir ve çok bilmiş sabittir. Diğerleri kalabalığın payına göre (gerçek sayımlar dahil):
+   %4+ Kalabalık, %1–4 Bilen bilir, daha azı Nadir; elle seçilen derin cevaplar Uzman işi. */
+function tierOf(e, info) {
+  if (e.tier === "zil" || e.tier === "cok") return e.tier;
+  const p = info ? info.p : e.p;
+  if (p >= 4) return "kalabalik";
+  if (p >= 1) return "bilen";
+  return e.tier === "uzman" ? "uzman" : "nadir";
 }
+function score(e, info) { return e ? TIER[tierOf(e, info)].pts : 0; }
 const fmt = n => n.toLocaleString("tr-TR");
 /* Türkçe ünlü uyumu: 5'te, 40'ta, 333'te ... */
 function suffixDe(n) {
@@ -538,8 +672,7 @@ function suffixDe(n) {
   if (last === "0" && tens[last2]) return tens[last2];
   return { "0":"da","1":"de","2":"de","3":"te","4":"te","5":"te","6":"da","7":"de","8":"de","9":"da" }[last];
 }
-function odds(pts, p, word) {
-  if (pts === 100) return word === "bir" ? "Zilyonda bir!" : "zilyonda 1";
+function odds(p, word) {
   const r = Math.max(1, Math.round(100 / p));
   return `${fmt(r)}'${suffixDe(r)} ${word}`;
 }
@@ -600,14 +733,12 @@ function home() {
     <hr class="perf">
     <ul class="rules">
       <li><b>1</b><span>Kategoriyi gör, aklına gelen <em>geçerli</em> bir cevabı yaz. Tanınmayan cevapta tekrar deneyebilirsin.</span></li>
-      <li><b>2</b><span>Her cevabın bir ihtimali var: “5'te bir” sıradan, “500'de bir” nadir.</span></li>
-      <li><b>3</b><span>Listede olup neredeyse kimsenin söylemediği cevaplar <strong>zilyonda bir</strong>: tam 100 puan.</span></li>
+      <li><b>2</b><span>Cevaplar altı kademeden birine düşer: herkesin yazdığı <em>Kalabalık</em> 10, az bilinen <em>Nadir</em> 60, <em>Uzman işi</em> 85 puan.</span></li>
+      <li><b>3</b><span>Her sorunun yalnızca bir (bazen hiç) <strong>zilyonda bir</strong> cevabı var: tam 100 puan. Onu tutturmak piyango gibi.</span></li>
+      <li><b>4</b><span>Herkesin “bunu kimse bilmez” diye yazdığı klasik cevaplar <strong>çok bilmiş</strong> sayılır: sadece 15 puan.</span></li>
     </ul>
-    <div class="odds-scale" aria-label="Puan ölçeği">
-      <div><strong>~20</strong><small>3'te bir</small></div>
-      <div><strong>~40</strong><small>10'da bir</small></div>
-      <div><strong>~70</strong><small>100'de bir</small></div>
-      <div><strong>100</strong><small>zilyonda bir</small></div>
+    <div class="odds-scale" aria-label="Puan kademeleri">
+      ${[...TIERS].reverse().map(t => `<div${t.id === "zil" ? ' class="gold"' : ""}><strong>${t.pts}</strong><small>${t.name}</small></div>`).join("")}
     </div>
     <hr class="perf">
     ${done ? `<p class="lead">Bugünün biletini <strong>${done.total}</strong> puanla kazıdın. Yarın yeni kategoriler geliyor.</p>` : ""}
@@ -701,9 +832,10 @@ async function finish(entry, typed, timeout) {
   const q = QUESTIONS[G.qs[G.i]];
   const C = crowdShares(q, await fetchCrowd(q, entry));
   const info = entry ? C.map.get(entry) : null;
-  const pts = score(entry, info, C.total);
-  G.picks.push({ qi: G.qs[G.i], name: entry ? entry.name : null, typed, pts,
-    odds: entry ? odds(pts, info.p, "1") : null, timeout: !!timeout });
+  const tier = entry ? tierOf(entry, info) : null;
+  const pts = score(entry, info);
+  G.picks.push({ qi: G.qs[G.i], name: entry ? entry.name : null, typed, pts, tier,
+    odds: tier ? TIER[tier].name : null, timeout: !!timeout });
   reveal(q, entry, timeout, C, pts, info);
 }
 
@@ -712,13 +844,20 @@ function reveal(q, e, timeout, C, pts, info) {
   const top = [...q.entries].sort((a, b) => P(b) - P(a)).slice(0, 4);
   if (e && !top.includes(e)) top.push(e);
   const maxP = P(top[0]);
-  const rares = q.entries.filter(x => x.w == null && x !== e && C.map.get(x).n === 0)
+  const zils = q.entries.filter(x => x.tier === "zil");
+  const deep = q.entries.filter(x => x.tier === "uzman" && x !== e && C.map.get(x).n === 0)
     .sort(() => Math.random() - .5).slice(0, 3);
   const last = G.i === ROUNDS - 1;
-  let stamp = "";
-  if (e && pts === 100) stamp = `<div class="stamp gold">Zilyonda<br>bir</div>`;
-  else if (e && pts >= 70) stamp = `<div class="stamp">Nadir</div>`;
-  else if (e && pts < 25) stamp = `<div class="stamp">Kalabalık</div>`;
+  const t = e ? TIER[tierOf(e, info)] : null;
+  const stamp = t ? `<div class="stamp${t.id === "zil" ? " gold" : ""}">${t.name.replace(" ", "<br>")}</div>` : "";
+  let why = "";
+  if (t) {
+    const said = e.w != null || info.n > 0 ? `${odds(info.p, "bir")} kişi` : null;
+    why = t.id === "zil" ? `<b>Zilyonda bir!</b> ${esc(e.why)}`
+      : t.id === "cok" ? `Herkes bunu nadir sanıyor${said ? `, ama kalabalıkta ${said} bunu yazıyor` : ""}.`
+      : t.id === "uzman" ? `Uzman işi: bu cevabı bilen çok az.`
+      : said ? `Tahminen ${said} bunu yazıyor.` : `Kalabalıkta pek az kişi bunu yazıyor.`;
+  }
   const crowdLabel = C.total ? `Kalabalık ne dedi · ${fmt(C.total)} oyuncu` : "Kalabalık ne dedi";
 
   app.innerHTML = `
@@ -729,14 +868,16 @@ function reveal(q, e, timeout, C, pts, info) {
       <div class="eyebrow">${e ? "Senin cevabın" : timeout ? "Süre doldu" : "Pas geçtin"}${e && e.wiki ? " · Wikidata ile doğrulandı" : ""}</div>
       <div class="yours">${e ? esc(e.name) : "—"}</div>
       <div class="oddsline">
-        ${e ? `<span class="o">${odds(pts, info.p, "bir")}</span>` : `<span class="o" style="color:var(--muted)">Cevap yok</span>`}
+        ${t ? `<span class="o"${t.id === "zil" ? ' style="color:var(--gold)"' : ""}>${t.name}</span>` : `<span class="o" style="color:var(--muted)">Cevap yok</span>`}
         <span class="pts">+${pts} puan</span>
       </div>
+      ${why ? `<p class="rare">${why}</p>` : ""}
       <div class="common">
         <div class="eyebrow">${crowdLabel}</div>
         ${top.map(x => `<div class="row ${x === e ? "me" : ""}"><span class="nm">${esc(x.name)}</span><span class="tr"><div style="width:${Math.max(3, P(x) / maxP * 100)}%"></div></span><span class="pc">%${fmt(Math.round(P(x) * 10) / 10)}</span></div>`).join("")}
       </div>
-      ${rares.length ? `<p class="rare">Zilyonda bir olabilecekler: ${rares.map(r => `<b>${esc(r.name)}</b>`).join(", ")}</p>` : ""}
+      ${t?.id === "zil" ? "" : zils.length ? `<p class="rare">Bu sorunun zilyonda biri: ${zils.map(z => `<b>${esc(z.name)}</b>. ${esc(z.why)}`).join(" ")}</p>` : `<p class="rare">Bu sorunun zilyonda bir cevabı yok.</p>`}
+      ${deep.length ? `<p class="rare">Uzman işi cevaplardan: ${deep.map(r => `<b>${esc(r.name)}</b>`).join(", ")}</p>` : ""}
     </div>
     <hr class="perf">
     <div class="btns"><button id="next">${last ? "Sonucu gör" : "Sonraki soru"}</button></div>`;
@@ -746,20 +887,21 @@ function reveal(q, e, timeout, C, pts, info) {
 }
 
 function rankFor(t) {
-  if (t >= 520) return ["Zilyonda bir", "Kimse senin gibi düşünmüyor."];
-  if (t >= 400) return ["Milyonda bir", "Kalabalıktan epey uzaktasın."];
-  if (t >= 280) return ["Nadir bulunur", "Ara ara herkesi şaşırtıyorsun."];
-  if (t >= 150) return ["Ara sıra sürpriz", "Çoğunlukla kalabalıkla aynı yoldasın."];
+  if (t >= 560) return ["Zilyonda bir", "Kimse senin gibi düşünmüyor."];
+  if (t >= 440) return ["Milyonda bir", "Kalabalıktan epey uzaktasın."];
+  if (t >= 320) return ["Nadir bulunur", "Ara ara herkesi şaşırtıyorsun."];
+  if (t >= 200) return ["Ara sıra sürpriz", "Çoğunlukla kalabalıkla aynı yoldasın."];
   return ["Herkes gibi", "İlk akla geleni yazmak da bir sanat."];
 }
-function block(p) { return p === 0 ? "⬜" : p < 30 ? "🟦" : p < 60 ? "🟨" : p < 100 ? "🟧" : "⭐"; }
+function block(p) { return p === 0 ? "⬜" : TIERS.find(t => t.pts === p)?.emoji ?? (p < 30 ? "🟦" : p < 60 ? "🟩" : p < 100 ? "🟨" : "⭐"); }
 
 function results(fromHome) {
   clearInterval(timer);
   const total = G.picks.reduce((s, p) => s + p.pts, 0);
   G.total = total;
   const data = load();
-  data.best = Math.max(data.best || 0, total);
+  if (data.v !== 2) { data.v = 2; data.best = 0; } // yeni puanlama: eski, kolay rekorlar sayılmaz
+  if (!fromHome) data.best = Math.max(data.best || 0, total);
   if (G.mode === "daily" && !fromHome) {
     data.days = data.days || {};
     if (!data.days[G.day]) {
@@ -808,7 +950,7 @@ function results(fromHome) {
   document.getElementById("home").addEventListener("click", home);
 }
 
-if (ONLINE) document.getElementById("foot").textContent = "Yüzdeler gerçek oyuncu cevapları ve başlangıç tahminleriyle hesaplanır.";
+if (ONLINE) document.getElementById("foot").textContent = "Yüzdeler gerçek oyuncu cevapları ve başlangıç tahminleriyle hesaplanır. Zilyonda bir cevaplar elle seçilir.";
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
